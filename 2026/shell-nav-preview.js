@@ -63,7 +63,7 @@
   function pageKind() {
     if (/shell-nav-preview/i.test(location.pathname))
       return "shell";
-    if (document.querySelector(".id-stack, .cs-page, header.id-index"))
+    if (document.querySelector(".id-stack, .cs-page, #id-page, .id-page, header.id-index, .id-index"))
       return "projects";
     if (document.querySelector(".peakers, .bottom-stack, .nav-header"))
       return "origin";
@@ -172,7 +172,9 @@
       "#shell-nav,#shell-mast,#shell-embeds{display:contents}",
       "#shell-viewport{position:relative;z-index:1;min-height:40vh;opacity:1}",
       "#shell-viewport[aria-busy='true']{pointer-events:none}",
-      'body[data-shell-route="projects"] #pretext-sand-root,' + 'body[data-shell-route="projects"] #lotgd-device-chassis,' + 'body[data-shell-route="projects"] #pretext-lotgd-forest,' + 'body[data-shell-route="projects"] #pretext-lotgd-side-dock,' + 'body[data-shell-route="projects"] #pretext-lotgd-hero-side,' + 'body[data-shell-route="projects"] #pretext-lotgd-hero-portrait-frame,' + 'body[data-shell-route="projects"] #pretext-lotgd-power,' + 'body[data-shell-route="projects"] .plgd-activity-chat,' + 'body[data-shell-route="projects"] .plgd-crest-window,' + 'body[data-shell-route="projects"] .plgd-crest-deck-window,' + 'body[data-shell-route="projects"] .plgd-crest-pack-window,' + 'body[data-shell-route="projects"] .plgd-market-tip' + "{visibility:hidden!important;pointer-events:none!important}"
+      'body[data-shell-route="projects"] #pretext-sand-root,' + 'body[data-shell-route="projects"] #lotgd-device-chassis,' + 'body[data-shell-route="projects"] #pretext-lotgd-forest,' + 'body[data-shell-route="projects"] #pretext-lotgd-side-dock,' + 'body[data-shell-route="projects"] #pretext-lotgd-hero-side,' + 'body[data-shell-route="projects"] #pretext-lotgd-hero-portrait-frame,' + 'body[data-shell-route="projects"] #pretext-lotgd-power,' + 'body[data-shell-route="projects"] .plgd-activity-chat,' + 'body[data-shell-route="projects"] .plgd-crest-window,' + 'body[data-shell-route="projects"] .plgd-crest-deck-window,' + 'body[data-shell-route="projects"] .plgd-crest-pack-window,' + 'body[data-shell-route="projects"] .plgd-market-tip,' + "html.shell-route-projects #pretext-sand-root," + "html.shell-route-projects #pretext-sand-root canvas," + 'html.shell-route-projects [data-shell-hidden="1"]' + "{visibility:hidden!important;pointer-events:none!important;display:none!important;opacity:0!important}",
+      "#shell-viewport .cs-page,#shell-viewport #id-page,#shell-viewport .id-page{display:block;width:100%}",
+      "#shell-viewport .id-index{display:block}"
     ].join("");
     document.querySelectorAll(".shell-banner").forEach((el) => el.remove());
     const ensure = (id, tag, attrs) => {
@@ -303,10 +305,16 @@
     const page = doc.querySelector(".cs-page");
     if (page)
       return page.outerHTML;
-    const index = doc.querySelector("header.id-index");
+    const idPage = doc.querySelector("#id-page, section.id-page, .id-page");
+    if (idPage)
+      return idPage.outerHTML;
+    const index = doc.querySelector("header.id-index, .id-index");
     const stack = doc.querySelector(".id-stack, #id-stack");
-    return [index?.outerHTML, stack?.outerHTML].filter(Boolean).join(`
-`);
+    const parts = [index?.outerHTML, stack?.outerHTML].filter(Boolean);
+    if (!parts.length)
+      return "";
+    return `<div class="cs-page">${parts.join(`
+`)}</div>`;
   }
   function extractEffectScripts(doc, route) {
     const out = [];
@@ -677,12 +685,17 @@
         el.removeAttribute("data-shell-hidden");
         el.style.removeProperty("visibility");
         el.style.removeProperty("pointer-events");
+        el.style.removeProperty("display");
+        el.style.removeProperty("opacity");
       } else {
         el.setAttribute("data-shell-hidden", "1");
         el.style.visibility = "hidden";
         el.style.pointerEvents = "none";
+        el.style.display = "none";
+        el.style.opacity = "0";
       }
     });
+    document.documentElement.classList.toggle("shell-route-projects", !on);
     if (on) {
       const power = document.getElementById("pretext-lotgd-power");
       const powered = power?.dataset.on === "1" || power?.getAttribute("aria-pressed") === "true";
@@ -944,13 +957,17 @@
     }
     const content = [];
     if (kind === "projects") {
-      const page = document.querySelector(".cs-page") || document.querySelector("#id-page") || document.querySelector(".id-stack");
-      const index = document.querySelector("header.id-index");
-      if (index && !index.closest("#shell-viewport"))
-        content.push(index);
-      if (page && page !== index && !page.closest("#shell-viewport"))
+      const page = document.querySelector(".cs-page") || document.querySelector("#id-page, section.id-page, .id-page") || document.querySelector(".id-stack");
+      const index = document.querySelector("header.id-index, .id-index");
+      if (page && !page.closest("#shell-viewport")) {
         content.push(page);
-      document.querySelectorAll("body > .cs-page, body > #id-page, body > .id-stack").forEach((el) => {
+      } else {
+        if (index && !index.closest("#shell-viewport") && !page?.contains(index))
+          content.push(index);
+        if (page && page !== index && !page.closest("#shell-viewport"))
+          content.push(page);
+      }
+      document.querySelectorAll("body > .cs-page, body > #id-page, body > .id-page, body > .id-stack, body > .id-index").forEach((el) => {
         if (!content.includes(el) && !el.closest("#shell-viewport"))
           content.push(el);
       });
