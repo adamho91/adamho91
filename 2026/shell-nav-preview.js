@@ -382,10 +382,19 @@
     return false;
   }
   async function ensureProjectsRemoteScripts(urls) {
+    const w = window;
+    const silhAlive = typeof w.pretextKnockFallenLetters === "function" || typeof w.randomizeSilhTitle === "function" || typeof w.__pretextRefreshSilhTitles === "function";
+    const lazyAlive = typeof w.PortfolioImageLazy?.refresh === "function";
+    const navAlive = typeof w.__pretextBootHomeNavParity === "function";
     for (const src of urls) {
-      if (/isp-projects-runtime/i.test(src) && window.IspProjectsRuntime?.mount) {
+      if (/isp-projects-runtime/i.test(src) && w.IspProjectsRuntime?.mount)
         continue;
-      }
+      if (/home-silh-parity/i.test(src) && silhAlive)
+        continue;
+      if (/home-nav-parity/i.test(src) && (navAlive || silhAlive))
+        continue;
+      if (/portfolio-image-lazy/i.test(src) && lazyAlive)
+        continue;
       if (scriptAlreadyPresent(src))
         continue;
       try {
