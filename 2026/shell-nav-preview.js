@@ -230,17 +230,29 @@
   }
   function loadScript(src, module = false) {
     return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[data-shell-src="${src}"]`)) {
-        resolve();
-        return;
+      const existing = document.querySelector(`script[data-shell-src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.shellLoad === "ok") {
+          resolve();
+          return;
+        }
+        existing.remove();
       }
       const s = document.createElement("script");
       s.src = src;
-      s.dataset.shellSrc = src;
       if (module)
         s.type = "module";
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error(`load ${src}`));
+      s.onload = () => {
+        s.dataset.shellSrc = src;
+        s.dataset.shellLoad = "ok";
+        resolve();
+      };
+      s.onerror = () => {
+        s.dataset.shellSrc = src;
+        s.dataset.shellLoad = "error";
+        s.remove();
+        reject(new Error(`load ${src}`));
+      };
       document.head.appendChild(s);
     });
   }
@@ -364,22 +376,39 @@
     return out;
   }
   function scriptAlreadyPresent(src) {
-    if (document.querySelector(`script[data-shell-src="${src}"]`))
-      return true;
+    const tagged = document.querySelector(`script[data-shell-src="${src}"]`);
+    if (tagged)
+      return tagged.dataset.shellLoad === "ok";
     const nodes = document.querySelectorAll("script[src]");
     for (let i = 0;i < nodes.length; i++) {
-      const raw = nodes[i].getAttribute("src") || "";
+      const el = nodes[i];
+      const raw = el.getAttribute("src") || "";
       if (!raw)
+        continue;
+      if (el.dataset.shellLoad === "error")
         continue;
       try {
         if (new URL(raw, location.href).href === src)
           return true;
       } catch {
-        if (raw === src)
+        if (raw === src || raw.split("?")[0] === src.split("?")[0])
           return true;
       }
     }
     return false;
+  }
+  function remoteScriptReady(src) {
+    const w = window;
+    if (/isp-projects-runtime/i.test(src))
+      return typeof w.IspProjectsRuntime?.mount === "function";
+    if (/home-silh-parity/i.test(src)) {
+      return typeof w.pretextKnockFallenLetters === "function" || typeof w.__pretextRefreshSilhTitles === "function" || typeof w.randomizeSilhTitle === "function";
+    }
+    if (/home-nav-parity/i.test(src))
+      return typeof w.__pretextBootHomeNavParity === "function";
+    if (/portfolio-image-lazy/i.test(src))
+      return typeof w.PortfolioImageLazy?.refresh === "function";
+    return scriptAlreadyPresent(src);
   }
   async function ensureProjectsRemoteScripts(urls) {
     const w = window;
@@ -395,12 +424,21 @@
         continue;
       if (/portfolio-image-lazy/i.test(src) && lazyAlive)
         continue;
-      if (scriptAlreadyPresent(src))
+      if (remoteScriptReady(src))
         continue;
+      const tryLoad = async (url) => {
+        await loadScript(url, false);
+      };
       try {
-        await loadScript(src, false);
+        await tryLoad(src);
       } catch (e) {
         console.warn("[shell-nav] projects remote", src, e);
+        const bust = src + (src.includes("?") ? "&" : "?") + "shellRetry=1";
+        try {
+          await tryLoad(bust);
+        } catch (e2) {
+          console.warn("[shell-nav] projects remote retry failed", src, e2);
+        }
       }
     }
   }
@@ -704,6 +742,18 @@
         el.style.opacity = "0";
       }
     });
+    const paintHost = document.querySelector(".pretext-sand-screen-brush-host");
+    if (paintHost) {
+      if (!on) {
+        if (!paintHost.classList.contains("pretext-sand-screen-brush-host--disabled")) {
+          paintHost.classList.add("pretext-sand-screen-brush-host--disabled");
+          paintHost.dataset.shellPaintPaused = "1";
+        }
+      } else if (paintHost.dataset.shellPaintPaused === "1") {
+        paintHost.classList.remove("pretext-sand-screen-brush-host--disabled");
+        delete paintHost.dataset.shellPaintPaused;
+      }
+    }
     document.documentElement.classList.toggle("shell-route-projects", !on);
     if (on) {
       const power = document.getElementById("pretext-lotgd-power");
@@ -721,6 +771,14 @@
         window.__pretextStopMainTrack?.();
       } catch {}
     }
+  }
+  function clearFallenLetterLayer() {
+    const layer = document.getElementById("pretext-fallen-letter-layer");
+    if (layer)
+      layer.replaceChildren();
+    try {
+      window.pretextPruneDeadFallenBodies?.();
+    } catch {}
   }
   function ensureUiBarTheme() {
     const apply = window.applyUiBarTheme;
@@ -742,6 +800,9 @@
       await shellSilhOutro(mastHost, SILH_OUTRO_MS);
     }
     mastHost.innerHTML = html;
+    try {
+      window.pretextPruneDeadFallenBodies?.();
+    } catch {}
     mastHost.querySelectorAll(".silh-title").forEach((el) => {
       el.classList.add("shell-mast-live");
     });
@@ -799,8 +860,10 @@
       }
       effectCleanup = null;
     }
-    if (prev === "origin")
+    if (prev === "origin") {
       setSandVisible(false);
+      clearFallenLetterLayer();
+    }
     if (prev === "projects") {
       try {
         window.IspProjectsRuntime?.unmount?.();
@@ -840,16 +903,31 @@
     await applyMast("projects", { animate: opts?.mastAnimate !== false });
     setSandVisible(false);
     ensureUiBarTheme();
-    await ensureProjectsRemoteScripts(payload.remoteScripts || []);
+    let remotes = payload.remoteScripts || [];
+    if (IS_WEBFLOW && !remotes.length) {
+      delete cache.projects;
+      try {
+        const fresh = await loadRoute("projects");
+        remotes = fresh.remoteScripts || [];
+        payload = fresh;
+      } catch (e) {
+        console.warn("[shell-nav] re-fetch projects for remotes", e);
+      }
+    }
+    await ensureProjectsRemoteScripts(remotes);
     const api = window.IspProjectsRuntime;
     if (api && typeof api.mount === "function") {
       try {
         api.mount(root);
+        console.info("[shell-nav] remount ok");
       } catch (e) {
         console.warn("[shell-nav] IspProjectsRuntime.mount", e);
       }
     } else if (IS_WEBFLOW) {
       console.warn("[shell-nav] IspProjectsRuntime missing after remote load — e-scale footer scripts did not remount");
+      allowProjectsEntry();
+      location.assign("/projects");
+      return;
     }
     const clean = runCapturedScripts(payload.scripts);
     effectCleanup = clean;

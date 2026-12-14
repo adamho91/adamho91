@@ -15,7 +15,7 @@ function __pretextOnReady(fn) {
   if (!document.getElementById('pretext-site-features-css')) {
     var st = document.createElement('style');
     st.id = 'pretext-site-features-css';
-    st.textContent = "/* Shared tokens — panel bars + recent activity hover/cards */\n:root {\n  --ui-bar: #888888;\n  --ui-bar-hover: #666666;\n  --ui-bar-text: #ffffff;\n  --ui-bar-border: #888888;\n  --ui-activity-hover: #fff200;\n  --ui-activity-text: #212122;\n  --ui-card-bg: #ffffff;\n  --ui-card-border: #000000;\n  --ui-card-text: #212122;\n}\n\n.nav-input-container {\n  background-color: var(--ui-bar) !important;\n  border-top-color: var(--ui-bar-border) !important;\n}\n.nav-input-container:hover {\n  background-color: var(--ui-bar-hover) !important;\n  border-top-color: var(--ui-bar-hover) !important;\n}\n/* Tide / Ember — pale chips on the theme bar (Ember pink / Tide light blue). */\nhtml[data-ui-bar-theme=\"tide\"] .gui-nav-container .nav-input-container .input-container {\n  background-color: #e3f2fd !important;\n}\nhtml[data-ui-bar-theme=\"tide\"] .gui-nav-container .nav-input-container:hover .input-container {\n  background-color: #bbdefb !important;\n}\nhtml[data-ui-bar-theme=\"ember\"] .gui-nav-container .nav-input-container .input-container {\n  background-color: #FFEBEE !important;\n}\nhtml[data-ui-bar-theme=\"ember\"] .gui-nav-container .nav-input-container:hover .input-container {\n  background-color: #ffcdd2 !important;\n}\n.nav-input-container.cap {\n  border-bottom-color: var(--ui-bar-border) !important;\n}\n.nav-input-container .caption-text-a,\n.nav-input-container.top-banner .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\n.nav-input-container .nav-spacer img {\n  filter: var(--ui-bar-icon-filter, none);\n}\n\n/* Stone emboss / panel theme — legendary silver sweep on gui-nav rows. */\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container,\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container:hover {\n  background: linear-gradient(\n    90deg,\n    #8a8a8a,\n    #1a1a1a,\n    #000000,\n    #c8c8c8,\n    #ffffff,\n    #9e9e9e,\n    #8a8a8a\n  ) !important;\n  background-size: 200% auto !important;\n  animation: pretext-ui-bar-stone 4s linear infinite;\n  border-top-color: #c8c8c8 !important;\n}\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container.cap {\n  border-bottom-color: #c8c8c8 !important;\n}\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container:hover {\n  filter: brightness(1.1);\n}\n@keyframes pretext-ui-bar-stone {\n  to { background-position: 200% center; }\n}\n\n.update-indiv:hover,\n.update-indiv.pretext-sand-hover,\n.update-indiv.pretext-activity-open {\n  background-color: var(--ui-activity-hover) !important;\n  color: var(--ui-activity-text);\n}\n.update-indiv:hover .t-body-1,\n.update-indiv.pretext-sand-hover .t-body-1,\n.update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text);\n}\n\n.recent-cards {\n  background-color: #ffffff !important;\n  --portfolio-lazy-color: #ffffff;\n  border-color: var(--ui-card-border) !important;\n  color: var(--ui-card-text);\n  contain: layout style paint;\n  /* Hidden from first paint so they never flash before the hover script\n     runs; the hover handler sets inline display:block to reveal on hover. */\n  display: none;\n}\n/* White chrome — no extracted portfolio-lazy color bars under caption.\n   Leave .tessa / .input-container alone so the dark title+date bar stays readable. */\n.recent-cards .div-block-257,\n.recent-cards .div-block-258,\n.recent-cards .portfolio-lazy-host,\n.recent-cards .peak-container,\n.recent-cards .recent-description-container {\n  background-color: #ffffff !important;\n  --portfolio-lazy-color: #ffffff;\n}\n/* Unpinned hover previews follow the cursor but never steal hits — yellow\n   row hover + pin stay on the .update-indiv trigger (browse and brush). */\n.recent-cards:not(.recent-card-pinned),\n.recent-cards:not(.recent-card-pinned) * {\n  pointer-events: none !important;\n}\n/* In brush mode keep unpinned previews under the paint host so strokes win. */\nbody:has(.pretext-sand-screen-brush-host:not(.pretext-sand-screen-brush-host--disabled))\n  .recent-cards:not(.recent-card-pinned) {\n  z-index: 100000001 !important;\n}\n/* Pinned cards keep their normal chrome (border, text, label) and can be\n   dragged around the canvas. Cursor (grab / grabbing) is driven inline by the\n   drag handlers, so don't force one here. */\n.recent-card-pinned {\n  -webkit-user-select: none;\n  user-select: none;\n}\n\n/* Featured hover-scrub slides: Webflow only sets height (540/400/240).\n   Width comes from each image's own aspect-ratio (set as soon as the\n   thumb probe knows square / landscape / portrait) so captionelly\n   does not jump and landscape shots are not letterboxed into a square. */\n.projects-section .carouselly .cara-img {\n  width: auto;\n  object-fit: contain;\n}\n\n/* ============ INDEX / FEATURED STRIP (side-scroll only) ============ */\n/* Index (.preview-span): keep a real horizontal bar.\n   Featured (.projects-span): e-scale style — pan, no dormant H+V gutters. */\n.preview-span,\n.featured-preview-span {\n  --pretext-h-scroll-bar: 12px;\n  overflow-x: auto !important;\n  overflow-y: hidden !important;\n  touch-action: pan-x;\n  overscroll-behavior-x: contain;\n  scrollbar-width: thin;\n  -ms-overflow-style: auto;\n}\n.preview-span::-webkit-scrollbar,\n.featured-preview-span::-webkit-scrollbar {\n  width: 0;\n  height: var(--pretext-h-scroll-bar);\n  background: transparent;\n}\n.preview-span::-webkit-scrollbar:vertical,\n.featured-preview-span::-webkit-scrollbar:vertical {\n  display: none;\n  width: 0;\n  height: 0;\n}\n.preview-span::-webkit-scrollbar-track,\n.featured-preview-span::-webkit-scrollbar-track {\n  background: transparent;\n}\n.preview-span::-webkit-scrollbar-thumb,\n.featured-preview-span::-webkit-scrollbar-thumb {\n  background: rgba(0, 0, 0, 0.28);\n  border-radius: 999px;\n}\n.projects-span {\n  overflow-x: auto !important;\n  overflow-y: hidden !important;\n  touch-action: pan-x;\n  overscroll-behavior-x: contain;\n  scrollbar-width: none;\n  -ms-overflow-style: none;\n}\n.projects-span::-webkit-scrollbar {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n/* Project tabs (Index captions + Featured metadata): hidden until sequential\n   snap-in. No transition — opacity is a step, not a fade. */\n.preview-span .preview-caption-details,\n.projects-span .div-block-248 {\n  opacity: 0;\n}\n.preview-span .preview-caption-details.project-tab-in,\n.projects-span .div-block-248.project-tab-in {\n  opacity: 1;\n}\n\n/* ====================== SILH-TITLE ====================== */\n.silh-title {\n  -webkit-user-select: none;\n     -moz-user-select: none;\n      -ms-user-select: none;\n          user-select: none;\n  -webkit-touch-callout: none;\n  -webkit-tap-highlight-color: rgba(0,0,0,0);\n  -webkit-user-drag: none;\n}\n\n.silh-title > span,\n.spawned-letter {\n  border-radius: 0;\n}\n\n.silh-title > span:focus-visible,\n.spawned-letter:focus-visible {\n  outline: none;\n  box-shadow: none;\n  border: 1px dotted #000;\n  border-radius: 0;\n}\n\n.silh-title:focus-visible {\n  outline: none;\n  box-shadow: none;\n  border: 1px dotted #000;\n  border-radius: 0;\n}\n\n.silh-title {\n  white-space: pre;\n}\n\n.silh-title > span.silh-ch-space {\n  display: inline-block;\n  width: 0.28em;\n  min-width: 0.28em;\n  pointer-events: none;\n}\n\n.updates-section .update-name,\n.updates-section .update-name .un-ghost,\n.updates-section .update-name .un-ticker,\n.updates-section .update-name .t-body-1 {\n  white-space: pre;\n}\n\n/* Mid-grey portfolio typography: ~10% load (mutually exclusive with magenta) */\nhtml.pretext-font-acacac {\n  --ui-activity-text: #acacac;\n  --ui-card-text: #acacac;\n}\nhtml.pretext-font-acacac .silh-title,\nhtml.pretext-font-acacac .spawned-letter,\nhtml.pretext-font-acacac .caption-text-a,\nhtml.pretext-font-acacac .t-body-1,\nhtml.pretext-font-acacac .project-caption,\nhtml.pretext-font-acacac .update-name,\nhtml.pretext-font-acacac .section-title {\n  color: #acacac !important;\n}\nhtml.pretext-font-acacac .nav-input-container .caption-text-a,\nhtml.pretext-font-acacac .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-acacac #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-acacac #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-acacac .update-indiv:hover .t-body-1,\nhtml.pretext-font-acacac .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-acacac .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-acacac .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n\n/* Hot pink portfolio typography: 1% load discovery or unlocked magenta panel */\nhtml.pretext-font-magenta .silh-title,\nhtml.pretext-font-magenta .spawned-letter,\nhtml.pretext-font-magenta .caption-text-a,\nhtml.pretext-font-magenta .t-body-1,\nhtml.pretext-font-magenta .project-caption,\nhtml.pretext-font-magenta .update-name,\nhtml.pretext-font-magenta .section-title,\nhtml[data-ui-bar-theme=\"magenta\"] .silh-title,\nhtml[data-ui-bar-theme=\"magenta\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"magenta\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .project-caption,\nhtml[data-ui-bar-theme=\"magenta\"] .update-name,\nhtml[data-ui-bar-theme=\"magenta\"] .section-title {\n  color: #ff0084 !important;\n}\nhtml.pretext-font-magenta .nav-input-container .caption-text-a,\nhtml.pretext-font-magenta .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-magenta #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-magenta #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-magenta .update-indiv:hover .t-body-1,\nhtml.pretext-font-magenta .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-magenta .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-magenta .recent-cards,\nhtml[data-ui-bar-theme=\"magenta\"] .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n\n/* Green Dragon panel — DK1 unlock or load-font after discovery */\nhtml.pretext-font-green .silh-title,\nhtml.pretext-font-green .spawned-letter,\nhtml.pretext-font-green .caption-text-a,\nhtml.pretext-font-green .t-body-1,\nhtml.pretext-font-green .project-caption,\nhtml.pretext-font-green .update-name,\nhtml.pretext-font-green .section-title,\nhtml[data-ui-bar-theme=\"green\"] .silh-title,\nhtml[data-ui-bar-theme=\"green\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"green\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .project-caption,\nhtml[data-ui-bar-theme=\"green\"] .update-name,\nhtml[data-ui-bar-theme=\"green\"] .section-title {\n  color: #2e7d32 !important;\n}\nhtml.pretext-font-green .nav-input-container .caption-text-a,\nhtml.pretext-font-green .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-green #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-green #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-green .update-indiv:hover .t-body-1,\nhtml.pretext-font-green .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-green .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-green .recent-cards,\nhtml[data-ui-bar-theme=\"green\"] .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n\n/* Emboss / Aeritown panel themes + load fonts — silh-title + page typography. */\nhtml.pretext-font-tide .silh-title,\nhtml.pretext-font-tide .spawned-letter,\nhtml.pretext-font-tide .caption-text-a,\nhtml.pretext-font-tide .t-body-1,\nhtml.pretext-font-tide .project-caption,\nhtml.pretext-font-tide .update-name,\nhtml.pretext-font-tide .section-title,\nhtml[data-ui-bar-theme=\"tide\"] .silh-title,\nhtml[data-ui-bar-theme=\"tide\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"tide\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .project-caption,\nhtml[data-ui-bar-theme=\"tide\"] .update-name,\nhtml[data-ui-bar-theme=\"tide\"] .section-title,\nhtml.pretext-font-ember .silh-title,\nhtml.pretext-font-ember .spawned-letter,\nhtml.pretext-font-ember .caption-text-a,\nhtml.pretext-font-ember .t-body-1,\nhtml.pretext-font-ember .project-caption,\nhtml.pretext-font-ember .update-name,\nhtml.pretext-font-ember .section-title,\nhtml[data-ui-bar-theme=\"ember\"] .silh-title,\nhtml[data-ui-bar-theme=\"ember\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"ember\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .project-caption,\nhtml[data-ui-bar-theme=\"ember\"] .update-name,\nhtml[data-ui-bar-theme=\"ember\"] .section-title,\nhtml.pretext-font-shade .silh-title,\nhtml.pretext-font-shade .spawned-letter,\nhtml.pretext-font-shade .caption-text-a,\nhtml.pretext-font-shade .t-body-1,\nhtml.pretext-font-shade .project-caption,\nhtml.pretext-font-shade .update-name,\nhtml.pretext-font-shade .section-title,\nhtml[data-ui-bar-theme=\"shade\"] .silh-title,\nhtml[data-ui-bar-theme=\"shade\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"shade\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .project-caption,\nhtml[data-ui-bar-theme=\"shade\"] .update-name,\nhtml[data-ui-bar-theme=\"shade\"] .section-title {\n  color: var(--ui-card-text, #0d47a1) !important;\n}\nhtml.pretext-font-tide,\nhtml[data-ui-bar-theme=\"tide\"] {\n  --ui-card-text: #0d47a1;\n  --ui-activity-text: #0d47a1;\n}\nhtml.pretext-font-ember,\nhtml[data-ui-bar-theme=\"ember\"] {\n  --ui-card-text: #b71c1c;\n  --ui-activity-text: #b71c1c;\n}\nhtml.pretext-font-shade,\nhtml[data-ui-bar-theme=\"shade\"] {\n  --ui-card-text: #4a148c;\n  --ui-activity-text: #4a148c;\n}\nhtml.pretext-font-tide .nav-input-container .caption-text-a,\nhtml.pretext-font-tide .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-tide #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-tide #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] #pretext-reading-history .caption-text-a,\nhtml.pretext-font-ember .nav-input-container .caption-text-a,\nhtml.pretext-font-ember .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-ember #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-ember #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] #pretext-reading-history .caption-text-a,\nhtml.pretext-font-shade .nav-input-container .caption-text-a,\nhtml.pretext-font-shade .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-shade #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-shade #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] #pretext-reading-history .caption-text-a,\nhtml.pretext-font-stone .nav-input-container .caption-text-a,\nhtml.pretext-font-stone .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-stone #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-stone #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-tide .update-indiv:hover .t-body-1,\nhtml.pretext-font-tide .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-tide .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .update-indiv.pretext-activity-open .t-body-1,\nhtml.pretext-font-ember .update-indiv:hover .t-body-1,\nhtml.pretext-font-ember .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-ember .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .update-indiv.pretext-activity-open .t-body-1,\nhtml.pretext-font-shade .update-indiv:hover .t-body-1,\nhtml.pretext-font-shade .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-shade .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .update-indiv.pretext-activity-open .t-body-1,\nhtml.pretext-font-stone .update-indiv:hover .t-body-1,\nhtml.pretext-font-stone .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-stone .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-tide .recent-cards,\nhtml[data-ui-bar-theme=\"tide\"] .recent-cards,\nhtml.pretext-font-ember .recent-cards,\nhtml[data-ui-bar-theme=\"ember\"] .recent-cards,\nhtml.pretext-font-shade .recent-cards,\nhtml[data-ui-bar-theme=\"shade\"] .recent-cards,\nhtml.pretext-font-stone .recent-cards,\nhtml[data-ui-bar-theme=\"stone\"] .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n/* Stone — legendary silver sweep on display titles; body ink stays readable grey. */\nhtml.pretext-font-stone .silh-title,\nhtml.pretext-font-stone .spawned-letter,\nhtml.pretext-font-stone .section-title,\nhtml[data-ui-bar-theme=\"stone\"] .silh-title,\nhtml[data-ui-bar-theme=\"stone\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"stone\"] .section-title {\n  background: linear-gradient(\n    90deg,\n    #8a8a8a,\n    #1a1a1a,\n    #000000,\n    #c8c8c8,\n    #ffffff,\n    #9e9e9e,\n    #8a8a8a\n  );\n  background-size: 200% auto;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent !important;\n  -webkit-text-fill-color: transparent;\n  animation: pretext-ui-bar-stone 4s linear infinite;\n}\nhtml.pretext-font-stone .caption-text-a,\nhtml.pretext-font-stone .t-body-1,\nhtml.pretext-font-stone .project-caption,\nhtml.pretext-font-stone .update-name,\nhtml[data-ui-bar-theme=\"stone\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .project-caption,\nhtml[data-ui-bar-theme=\"stone\"] .update-name {\n  color: #616161 !important;\n}\n\n/* Section headers sit above the carousel/graphic strips that follow them.\n   Shuffle (s) and stamp (;) move or scale letter spans with transforms that\n   bleed past the title row; without a lift, those glyphs paint under\n   .carouselly .cara-img { z-index: 1 } in the sibling block below. */\n.section-title {\n  position: relative;\n  z-index: 2;\n}\n";
+    st.textContent = "/* Shared tokens — panel bars + recent activity hover/cards */\n:root {\n  --ui-bar: #888888;\n  --ui-bar-hover: #666666;\n  --ui-bar-text: #ffffff;\n  --ui-bar-border: #888888;\n  --ui-activity-hover: #fff200;\n  --ui-activity-text: #212122;\n  --ui-card-bg: #ffffff;\n  --ui-card-border: #000000;\n  --ui-card-text: #212122;\n}\n\n.nav-input-container {\n  background-color: var(--ui-bar) !important;\n  border-top-color: var(--ui-bar-border) !important;\n}\n.nav-input-container:hover {\n  background-color: var(--ui-bar-hover) !important;\n  border-top-color: var(--ui-bar-hover) !important;\n}\n/* Tide / Ember — pale chips on the theme bar (Ember pink / Tide light blue). */\nhtml[data-ui-bar-theme=\"tide\"] .gui-nav-container .nav-input-container .input-container {\n  background-color: #e3f2fd !important;\n}\nhtml[data-ui-bar-theme=\"tide\"] .gui-nav-container .nav-input-container:hover .input-container {\n  background-color: #bbdefb !important;\n}\nhtml[data-ui-bar-theme=\"ember\"] .gui-nav-container .nav-input-container .input-container {\n  background-color: #FFEBEE !important;\n}\nhtml[data-ui-bar-theme=\"ember\"] .gui-nav-container .nav-input-container:hover .input-container {\n  background-color: #ffcdd2 !important;\n}\n.nav-input-container.cap {\n  border-bottom-color: var(--ui-bar-border) !important;\n}\n.nav-input-container .caption-text-a,\n.nav-input-container.top-banner .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\n.nav-input-container .nav-spacer img {\n  filter: var(--ui-bar-icon-filter, none);\n}\n\n/* Stone emboss / panel theme — legendary silver sweep on gui-nav rows. */\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container,\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container:hover {\n  background: linear-gradient(\n    90deg,\n    #8a8a8a,\n    #1a1a1a,\n    #000000,\n    #c8c8c8,\n    #ffffff,\n    #9e9e9e,\n    #8a8a8a\n  ) !important;\n  background-size: 200% auto !important;\n  animation: pretext-ui-bar-stone 4s linear infinite;\n  border-top-color: #c8c8c8 !important;\n}\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container.cap {\n  border-bottom-color: #c8c8c8 !important;\n}\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container:hover {\n  filter: brightness(1.1);\n}\n@keyframes pretext-ui-bar-stone {\n  to { background-position: 200% center; }\n}\n\n.update-indiv:hover,\n.update-indiv.pretext-sand-hover,\n.update-indiv.pretext-activity-open {\n  background-color: var(--ui-activity-hover) !important;\n  color: var(--ui-activity-text);\n}\n.update-indiv:hover .t-body-1,\n.update-indiv.pretext-sand-hover .t-body-1,\n.update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text);\n}\n\n.recent-cards {\n  background-color: #ffffff !important;\n  --portfolio-lazy-color: #ffffff;\n  border-color: var(--ui-card-border) !important;\n  color: var(--ui-card-text);\n  contain: layout style paint;\n  /* Hidden from first paint so they never flash before the hover script\n     runs; the hover handler sets inline display:block to reveal on hover. */\n  display: none;\n}\n/* White chrome — no extracted portfolio-lazy color bars under caption.\n   Leave .tessa / .input-container alone so the dark title+date bar stays readable. */\n.recent-cards .div-block-257,\n.recent-cards .div-block-258,\n.recent-cards .portfolio-lazy-host,\n.recent-cards .peak-container,\n.recent-cards .recent-description-container {\n  background-color: #ffffff !important;\n  --portfolio-lazy-color: #ffffff;\n}\n/* Unpinned hover previews follow the cursor but never steal hits — yellow\n   row hover + pin stay on the .update-indiv trigger (browse and brush). */\n.recent-cards:not(.recent-card-pinned),\n.recent-cards:not(.recent-card-pinned) * {\n  pointer-events: none !important;\n}\n/* In brush mode keep unpinned previews under the paint host so strokes win. */\nbody:has(.pretext-sand-screen-brush-host:not(.pretext-sand-screen-brush-host--disabled))\n  .recent-cards:not(.recent-card-pinned) {\n  z-index: 100000001 !important;\n}\n/* Pinned cards keep their normal chrome (border, text, label) and can be\n   dragged around the canvas. Cursor (grab / grabbing) is driven inline by the\n   drag handlers, so don't force one here. */\n.recent-card-pinned {\n  -webkit-user-select: none;\n  user-select: none;\n}\n\n/* Featured hover-scrub slides: Webflow only sets height (540/400/240).\n   Width comes from each image's own aspect-ratio (set as soon as the\n   thumb probe knows square / landscape / portrait) so captionelly\n   does not jump and landscape shots are not letterboxed into a square. */\n.projects-section .carouselly .cara-img {\n  width: auto;\n  object-fit: contain;\n}\n\n/* ============ INDEX / FEATURED STRIP (side-scroll only) ============ */\n/* Index (.preview-span): keep a real horizontal bar.\n   Featured (.projects-span): e-scale style — pan, no dormant H+V gutters. */\n.preview-span,\n.featured-preview-span {\n  --pretext-h-scroll-bar: 12px;\n  overflow-x: auto !important;\n  overflow-y: hidden !important;\n  touch-action: pan-x;\n  overscroll-behavior-x: contain;\n  scrollbar-width: thin;\n  -ms-overflow-style: auto;\n}\n.preview-span::-webkit-scrollbar,\n.featured-preview-span::-webkit-scrollbar {\n  width: 0;\n  height: var(--pretext-h-scroll-bar);\n  background: transparent;\n}\n.preview-span::-webkit-scrollbar:vertical,\n.featured-preview-span::-webkit-scrollbar:vertical {\n  display: none;\n  width: 0;\n  height: 0;\n}\n.preview-span::-webkit-scrollbar-track,\n.featured-preview-span::-webkit-scrollbar-track {\n  background: transparent;\n}\n.preview-span::-webkit-scrollbar-thumb,\n.featured-preview-span::-webkit-scrollbar-thumb {\n  background: rgba(0, 0, 0, 0.28);\n  border-radius: 999px;\n}\n.projects-span {\n  overflow-x: auto !important;\n  overflow-y: hidden !important;\n  touch-action: pan-x;\n  overscroll-behavior-x: contain;\n  scrollbar-width: none;\n  -ms-overflow-style: none;\n}\n.projects-span::-webkit-scrollbar {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n/* Project tabs (Index captions + Featured metadata): hidden until sequential\n   snap-in. No transition — opacity is a step, not a fade. */\n.preview-span .preview-caption-details,\n.projects-span .div-block-248 {\n  opacity: 0;\n}\n.preview-span .preview-caption-details.project-tab-in,\n.projects-span .div-block-248.project-tab-in {\n  opacity: 1;\n}\n\n/* Corner panel — same as silh titles: a drag must not select the labels. */\n.gui-nav-container {\n  -webkit-user-select: none;\n     -moz-user-select: none;\n      -ms-user-select: none;\n          user-select: none;\n  -webkit-touch-callout: none;\n  -webkit-tap-highlight-color: rgba(0,0,0,0);\n}\n\n/* ====================== SILH-TITLE ====================== */\n.silh-title {\n  -webkit-user-select: none;\n     -moz-user-select: none;\n      -ms-user-select: none;\n          user-select: none;\n  -webkit-touch-callout: none;\n  -webkit-tap-highlight-color: rgba(0,0,0,0);\n  -webkit-user-drag: none;\n}\n\n.silh-title > span,\n.spawned-letter {\n  border-radius: 0;\n}\n\n.silh-title > span:focus-visible,\n.spawned-letter:focus-visible {\n  outline: none;\n  box-shadow: none;\n  border: 1px dotted #000;\n  border-radius: 0;\n}\n\n.silh-title:focus-visible {\n  outline: none;\n  box-shadow: none;\n  border: 1px dotted #000;\n  border-radius: 0;\n}\n\n.silh-title {\n  white-space: pre;\n}\n\n.silh-title > span.silh-ch-space {\n  display: inline-block;\n  width: 0.28em;\n  min-width: 0.28em;\n  pointer-events: none;\n}\n\n.updates-section .update-name,\n.updates-section .update-name .un-ghost,\n.updates-section .update-name .un-ticker,\n.updates-section .update-name .t-body-1 {\n  white-space: pre;\n}\n\n/* Mid-grey portfolio typography: ~10% load (mutually exclusive with magenta) */\nhtml.pretext-font-acacac {\n  --ui-activity-text: #acacac;\n  --ui-card-text: #acacac;\n}\nhtml.pretext-font-acacac .silh-title,\nhtml.pretext-font-acacac .spawned-letter,\nhtml.pretext-font-acacac .caption-text-a,\nhtml.pretext-font-acacac .t-body-1,\nhtml.pretext-font-acacac .project-caption,\nhtml.pretext-font-acacac .update-name,\nhtml.pretext-font-acacac .section-title {\n  color: #acacac !important;\n}\nhtml.pretext-font-acacac .nav-input-container .caption-text-a,\nhtml.pretext-font-acacac .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-acacac #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-acacac #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-acacac .update-indiv:hover .t-body-1,\nhtml.pretext-font-acacac .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-acacac .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-acacac .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n\n/* Hot pink portfolio typography: 1% load discovery or unlocked magenta panel */\nhtml.pretext-font-magenta .silh-title,\nhtml.pretext-font-magenta .spawned-letter,\nhtml.pretext-font-magenta .caption-text-a,\nhtml.pretext-font-magenta .t-body-1,\nhtml.pretext-font-magenta .project-caption,\nhtml.pretext-font-magenta .update-name,\nhtml.pretext-font-magenta .section-title,\nhtml[data-ui-bar-theme=\"magenta\"] .silh-title,\nhtml[data-ui-bar-theme=\"magenta\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"magenta\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .project-caption,\nhtml[data-ui-bar-theme=\"magenta\"] .update-name,\nhtml[data-ui-bar-theme=\"magenta\"] .section-title {\n  color: #ff0084 !important;\n}\nhtml.pretext-font-magenta .nav-input-container .caption-text-a,\nhtml.pretext-font-magenta .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-magenta #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-magenta #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"magenta\"] #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-magenta .update-indiv:hover .t-body-1,\nhtml.pretext-font-magenta .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-magenta .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"magenta\"] .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-magenta .recent-cards,\nhtml[data-ui-bar-theme=\"magenta\"] .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n\n/* Green Dragon panel — DK1 unlock or load-font after discovery */\nhtml.pretext-font-green .silh-title,\nhtml.pretext-font-green .spawned-letter,\nhtml.pretext-font-green .caption-text-a,\nhtml.pretext-font-green .t-body-1,\nhtml.pretext-font-green .project-caption,\nhtml.pretext-font-green .update-name,\nhtml.pretext-font-green .section-title,\nhtml[data-ui-bar-theme=\"green\"] .silh-title,\nhtml[data-ui-bar-theme=\"green\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"green\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .project-caption,\nhtml[data-ui-bar-theme=\"green\"] .update-name,\nhtml[data-ui-bar-theme=\"green\"] .section-title {\n  color: #2e7d32 !important;\n}\nhtml.pretext-font-green .nav-input-container .caption-text-a,\nhtml.pretext-font-green .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-green #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-green #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"green\"] #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-green .update-indiv:hover .t-body-1,\nhtml.pretext-font-green .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-green .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"green\"] .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-green .recent-cards,\nhtml[data-ui-bar-theme=\"green\"] .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n\n/* Emboss / Aeritown panel themes + load fonts — silh-title + page typography. */\nhtml.pretext-font-tide .silh-title,\nhtml.pretext-font-tide .spawned-letter,\nhtml.pretext-font-tide .caption-text-a,\nhtml.pretext-font-tide .t-body-1,\nhtml.pretext-font-tide .project-caption,\nhtml.pretext-font-tide .update-name,\nhtml.pretext-font-tide .section-title,\nhtml[data-ui-bar-theme=\"tide\"] .silh-title,\nhtml[data-ui-bar-theme=\"tide\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"tide\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .project-caption,\nhtml[data-ui-bar-theme=\"tide\"] .update-name,\nhtml[data-ui-bar-theme=\"tide\"] .section-title,\nhtml.pretext-font-ember .silh-title,\nhtml.pretext-font-ember .spawned-letter,\nhtml.pretext-font-ember .caption-text-a,\nhtml.pretext-font-ember .t-body-1,\nhtml.pretext-font-ember .project-caption,\nhtml.pretext-font-ember .update-name,\nhtml.pretext-font-ember .section-title,\nhtml[data-ui-bar-theme=\"ember\"] .silh-title,\nhtml[data-ui-bar-theme=\"ember\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"ember\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .project-caption,\nhtml[data-ui-bar-theme=\"ember\"] .update-name,\nhtml[data-ui-bar-theme=\"ember\"] .section-title,\nhtml.pretext-font-shade .silh-title,\nhtml.pretext-font-shade .spawned-letter,\nhtml.pretext-font-shade .caption-text-a,\nhtml.pretext-font-shade .t-body-1,\nhtml.pretext-font-shade .project-caption,\nhtml.pretext-font-shade .update-name,\nhtml.pretext-font-shade .section-title,\nhtml[data-ui-bar-theme=\"shade\"] .silh-title,\nhtml[data-ui-bar-theme=\"shade\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"shade\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .project-caption,\nhtml[data-ui-bar-theme=\"shade\"] .update-name,\nhtml[data-ui-bar-theme=\"shade\"] .section-title {\n  color: var(--ui-card-text, #0d47a1) !important;\n}\nhtml.pretext-font-tide,\nhtml[data-ui-bar-theme=\"tide\"] {\n  --ui-card-text: #0d47a1;\n  --ui-activity-text: #0d47a1;\n}\nhtml.pretext-font-ember,\nhtml[data-ui-bar-theme=\"ember\"] {\n  --ui-card-text: #b71c1c;\n  --ui-activity-text: #b71c1c;\n}\nhtml.pretext-font-shade,\nhtml[data-ui-bar-theme=\"shade\"] {\n  --ui-card-text: #4a148c;\n  --ui-activity-text: #4a148c;\n}\nhtml.pretext-font-tide .nav-input-container .caption-text-a,\nhtml.pretext-font-tide .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-tide #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-tide #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"tide\"] #pretext-reading-history .caption-text-a,\nhtml.pretext-font-ember .nav-input-container .caption-text-a,\nhtml.pretext-font-ember .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-ember #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-ember #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"ember\"] #pretext-reading-history .caption-text-a,\nhtml.pretext-font-shade .nav-input-container .caption-text-a,\nhtml.pretext-font-shade .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-shade #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-shade #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"shade\"] #pretext-reading-history .caption-text-a,\nhtml.pretext-font-stone .nav-input-container .caption-text-a,\nhtml.pretext-font-stone .nav-input-container.top-banner .caption-text-a,\nhtml.pretext-font-stone #pretext-lotgd-forest .caption-text-a,\nhtml.pretext-font-stone #pretext-reading-history .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] .nav-input-container.top-banner .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] #pretext-lotgd-forest .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] #pretext-reading-history .caption-text-a {\n  color: var(--ui-bar-text) !important;\n}\nhtml.pretext-font-tide .update-indiv:hover .t-body-1,\nhtml.pretext-font-tide .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-tide .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"tide\"] .update-indiv.pretext-activity-open .t-body-1,\nhtml.pretext-font-ember .update-indiv:hover .t-body-1,\nhtml.pretext-font-ember .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-ember .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"ember\"] .update-indiv.pretext-activity-open .t-body-1,\nhtml.pretext-font-shade .update-indiv:hover .t-body-1,\nhtml.pretext-font-shade .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-shade .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"shade\"] .update-indiv.pretext-activity-open .t-body-1,\nhtml.pretext-font-stone .update-indiv:hover .t-body-1,\nhtml.pretext-font-stone .update-indiv.pretext-sand-hover .t-body-1,\nhtml.pretext-font-stone .update-indiv.pretext-activity-open .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .update-indiv:hover .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .update-indiv.pretext-sand-hover .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .update-indiv.pretext-activity-open .t-body-1 {\n  color: var(--ui-activity-text) !important;\n}\nhtml.pretext-font-tide .recent-cards,\nhtml[data-ui-bar-theme=\"tide\"] .recent-cards,\nhtml.pretext-font-ember .recent-cards,\nhtml[data-ui-bar-theme=\"ember\"] .recent-cards,\nhtml.pretext-font-shade .recent-cards,\nhtml[data-ui-bar-theme=\"shade\"] .recent-cards,\nhtml.pretext-font-stone .recent-cards,\nhtml[data-ui-bar-theme=\"stone\"] .recent-cards {\n  color: var(--ui-card-text) !important;\n}\n/* Stone — legendary silver sweep on display titles; body ink stays readable grey. */\nhtml.pretext-font-stone .silh-title,\nhtml.pretext-font-stone .spawned-letter,\nhtml.pretext-font-stone .section-title,\nhtml[data-ui-bar-theme=\"stone\"] .silh-title,\nhtml[data-ui-bar-theme=\"stone\"] .spawned-letter,\nhtml[data-ui-bar-theme=\"stone\"] .section-title {\n  background: linear-gradient(\n    90deg,\n    #8a8a8a,\n    #1a1a1a,\n    #000000,\n    #c8c8c8,\n    #ffffff,\n    #9e9e9e,\n    #8a8a8a\n  );\n  background-size: 200% auto;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent !important;\n  -webkit-text-fill-color: transparent;\n  animation: pretext-ui-bar-stone 4s linear infinite;\n}\nhtml.pretext-font-stone .caption-text-a,\nhtml.pretext-font-stone .t-body-1,\nhtml.pretext-font-stone .project-caption,\nhtml.pretext-font-stone .update-name,\nhtml[data-ui-bar-theme=\"stone\"] .caption-text-a,\nhtml[data-ui-bar-theme=\"stone\"] .t-body-1,\nhtml[data-ui-bar-theme=\"stone\"] .project-caption,\nhtml[data-ui-bar-theme=\"stone\"] .update-name {\n  color: #616161 !important;\n}\n\n/* Ticker wrap drops .t-body-1 from the name, so hover contrast only hits the date.\n   Keep that date on the same spot ink as the title. */\nhtml.pretext-font-acacac { --ui-type-spot: #acacac; }\nhtml.pretext-font-magenta,\nhtml[data-ui-bar-theme=\"magenta\"] { --ui-type-spot: #ff0084; }\nhtml.pretext-font-green,\nhtml[data-ui-bar-theme=\"green\"] { --ui-type-spot: #2e7d32; }\nhtml.pretext-font-tide,\nhtml[data-ui-bar-theme=\"tide\"] { --ui-type-spot: #0d47a1; }\nhtml.pretext-font-ember,\nhtml[data-ui-bar-theme=\"ember\"] { --ui-type-spot: #b71c1c; }\nhtml.pretext-font-shade,\nhtml[data-ui-bar-theme=\"shade\"] { --ui-type-spot: #4a148c; }\nhtml.pretext-font-stone,\nhtml[data-ui-bar-theme=\"stone\"] { --ui-type-spot: #616161; }\nhtml .update-indiv:hover .update-date .t-body-1,\nhtml .update-indiv.pretext-sand-hover .update-date .t-body-1,\nhtml .update-indiv.pretext-activity-open .update-date .t-body-1 {\n  color: var(--ui-type-spot, var(--ui-activity-text)) !important;\n}\n\n/* Section headers sit above the carousel/graphic strips that follow them.\n   Shuffle (s) and stamp (;) move or scale letter spans with transforms that\n   bleed past the title row; without a lift, those glyphs paint under\n   .carouselly .cara-img { z-index: 1 } in the sibling block below. */\n.section-title {\n  position: relative;\n  z-index: 2;\n}\n";
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -385,9 +385,41 @@ function __pretextOnReady(fn) {
         navHoverRow = null;
       }, true);
 
+      var selectBaseAudio = null;
+      var selectPendingPlays = [];
+
+      window.__pretextAudioDeferTier1(function () {
+        return preloadElement('https://raw.githubusercontent.com/adamho91/adamho91/main/MenuSelectA.wav')
+          .then(function (el) {
+            window.__pretextApplySfxVolume(el);
+            selectBaseAudio = el;
+            if (selectPendingPlays.length) {
+              var pending = selectPendingPlays.slice();
+              selectPendingPlays.length = 0;
+              pending.forEach(function (fn) { fn(); });
+            }
+          });
+      });
+
+      function playSelectNow(label, i) {
+        if (!selectBaseAudio) {
+          selectPendingPlays[0] = function () { playSelectNow(label, i); };
+          return;
+        }
+        if (navCooldown) return;
+        navCooldown = true;
+        setTimeout(function () { navCooldown = false; }, NAV_COOLDOWN_MS);
+        playElement(selectBaseAudio);
+        console.log('[Select Sound] Triggered on', label, i);
+      }
+
+      window.__pretextPlayMenuSelectSound = function () {
+        playSelectNow('menu-select', 0);
+      };
+
       document.querySelectorAll('.case-peak-link').forEach(function (link, i) {
         link.addEventListener('mouseenter', function () { playNavNow('.case-peak-link hover', i); });
-        link.addEventListener('click', function () { playNavNow('.case-peak-link click', i); });
+        link.addEventListener('click', function () { playSelectNow('.case-peak-link click', i); });
         link.addEventListener('mouseleave', stopNavSound);
       });
     })();
@@ -4971,6 +5003,8 @@ scheduleSilhAxisFlipOnLoad();
    - On load, a 5% chance plays the F fall on every on-screen title letter.
    - On load, a 5% chance titles already look like Shift+T ×5–10 (end state, no key spam).
    - `,` / `.` / `/` share the 5 · V and R · V knock group (side knock, floor hole).
+   - L · line sweeps each .silh-title letter it crosses into this pile
+     (aside, plus a small downward knock). Those chips take `,` / `.` / `/`.
    - Active letters collide with peers + settled supports (AABB stack),
      like extruded box fall — not pass-through to one floor pile.
    - Hitting a settled chip wakes it (cascade) so stacks compress.
@@ -5002,6 +5036,8 @@ scheduleSilhAxisFlipOnLoad();
   const active = new Set();
   const settled = new Set();
   const culled = new Set();
+  /** L · line parked a title's letters in place so siblings don't reflow mid-stroke. */
+  const parked = new Set();
   const byEl = new WeakMap();
   let raf = null, lastTs = 0;
   /** `/` shares the V · extrude floor hole — letters fall off-screen until it closes. */
@@ -5249,6 +5285,27 @@ scheduleSilhAxisFlipOnLoad();
       const dir = Math.random()<0.5 ? -1 : 1;
       b.vx += dir * CLICK_IMPULSE_VX; b.av += dir * CLICK_IMPULSE_AV;
       kick(); return;
+    }
+    // L · line may have parked this letter in place. F releases it into the fall.
+    if (el.__brushParked) {
+      const b = byEl.get(el);
+      if (b) {
+        parked.delete(b);
+        el.__brushParked = false;
+        el.__falling = true;
+        b.vx = (Math.random() * 2 - 1) * MAX_INIT_VX;
+        b.vy = 0;
+        b.av = (Math.random() * 2 - 1) * 0.55;
+        b.settled = false;
+        b.grounded = false;
+        b.stableSince = null;
+        b.bornAt = performance.now();
+        active.add(b);
+        const title = b.el.__fall_orig && b.el.__fall_orig.parent;
+        releaseTitleHoldIfEmpty(title);
+        kick();
+        return;
+      }
     }
     if (el.__falling) return;
     const b = makeBody(el, withImpulse, clickX, preRect);
@@ -5845,15 +5902,25 @@ scheduleSilhAxisFlipOnLoad();
       seen.add(el);
       els.push(el);
     };
-    for (const set of [active, settled, culled]) {
+    for (const set of [active, settled, culled, parked]) {
       for (const b of Array.from(set)) push(b.el);
     }
-    active.clear(); settled.clear(); culled.clear();
+    active.clear(); settled.clear(); culled.clear(); parked.clear();
     // Orphans: mid-fall letters that left the sets, or typewriter-reveal races.
     document.querySelectorAll('.silh-title > span, .spawned-letter, .case-peak-link').forEach(push);
-    for (const el of els) restoreFallStyles(el);
+    for (const el of els) {
+      el.__brushParked = false;
+      restoreFallStyles(el);
+    }
     reparentFallenInOrder(els);
     for (const el of els) delete el.__fall_orig;
+    document.querySelectorAll('.silh-title').forEach((title) => {
+      if (!title.__brushHold) return;
+      title.style.minHeight = title.__brushHold.minHeight || '';
+      title.style.minWidth = title.__brushHold.minWidth || '';
+      delete title.__brushHold;
+      title.__brushParked = false;
+    });
     notifyLetterImpactChanged();
   }
   window.pretextResetFallenLetters = resetAll;
@@ -5954,6 +6021,194 @@ scheduleSilhAxisFlipOnLoad();
   window.pretextCloseFallenLettersFloor = closeFallenLettersFloor;
   window.pretextShoveFallenLettersFromExtrudes = shoveFallenLettersFromExtrudes;
 
+  /**
+   * L · line. Park every letter of a title at its snapshot so the word stays
+   * put while the stroke crosses it, then release each crossed letter into
+   * this pile with a sideways shove and a small downward knock.
+   * Released chips are ordinary fallen bodies, so `,` / `.` / `/` apply.
+   */
+  let sweepSnap = null;
+  let sweepHit = new WeakSet();
+
+  function isBrushLetterSpan(el) {
+    if (!el || el.classList.contains('silh-ch-space')) return false;
+    if (el.classList.contains('pretext-extrude-letter-mix-stamp')) return false;
+    if (el.classList.contains('pretext-pixel-sort-mix-stamp')) return false;
+    return !!((el.textContent || '').trim());
+  }
+
+  function rectFromBody(b) {
+    const a = bodyAABB(b);
+    return {
+      left: a.minX,
+      top: a.minY,
+      right: a.maxX,
+      bottom: a.maxY,
+      width: Math.max(0, a.maxX - a.minX),
+      height: Math.max(0, a.maxY - a.minY),
+    };
+  }
+
+  function holdTitleBox(title) {
+    if (!title || title.__brushHold) return;
+    const r = title.getBoundingClientRect();
+    title.__brushHold = {
+      minHeight: title.style.minHeight,
+      minWidth: title.style.minWidth,
+    };
+    if (r.height > 0) title.style.minHeight = r.height + 'px';
+    if (r.width > 0) title.style.minWidth = r.width + 'px';
+  }
+
+  function releaseTitleHoldIfEmpty(title) {
+    if (!title || !title.__brushHold) return;
+    for (const b of parked) {
+      const parent = b.el.__fall_orig && b.el.__fall_orig.parent;
+      if (parent === title) return;
+    }
+    title.style.minHeight = title.__brushHold.minHeight || '';
+    title.style.minWidth = title.__brushHold.minWidth || '';
+    delete title.__brushHold;
+    title.__brushParked = false;
+  }
+
+  function parkTitleLetters(title, shots) {
+    if (!title || title.__brushParked) return;
+    holdTitleBox(title);
+    title.__brushParked = true;
+    for (const shot of shots) {
+      const el = shot.el;
+      if (!el || el.__falling || el.__settled || el.__brushParked) continue;
+      const b = makeBody(el, false, null, shot.r);
+      b.vx = 0;
+      b.vy = 0;
+      b.av = 0;
+      el.__brushParked = true;
+      el.__falling = false;
+      parked.add(b);
+      applyToDOM(b);
+    }
+  }
+
+  function releaseBrushLetter(el, impulse, preRect) {
+    const vx = (impulse && impulse.vx) || 0;
+    const vy = (impulse && impulse.vy) || 0;
+    const av = (impulse && impulse.av) || 0;
+    let b = byEl.get(el);
+    if (el.__brushParked && b) {
+      parked.delete(b);
+      el.__brushParked = false;
+    } else if (el.__settled && b) {
+      wakeLetter(b);
+      b.cy -= 1;
+    } else if (el.__falling && b) {
+      if (!active.has(b)) wakeLetter(b);
+    } else if (!b) {
+      b = makeBody(el, false, null, preRect);
+    }
+    if (!b) return false;
+    el.__falling = true;
+    el.__settled = false;
+    b.settled = false;
+    b.grounded = false;
+    b.stableSince = null;
+    b.bornAt = performance.now();
+    b.vx = vx;
+    b.vy = vy;
+    b.av = av;
+    settled.delete(b);
+    parked.delete(b);
+    culled.delete(b);
+    active.add(b);
+    const title = b.el.__fall_orig && b.el.__fall_orig.parent;
+    releaseTitleHoldIfEmpty(title);
+    kick();
+    return true;
+  }
+
+  function segmentsHit(x0, y0, x1, y1, r, pad) {
+    const left = r.left - pad;
+    const right = r.right + pad;
+    const top = r.top - pad;
+    const bottom = r.bottom + pad;
+    const inside = (x, y) => x >= left && x <= right && y >= top && y <= bottom;
+    if (inside(x0, y0) || inside(x1, y1)) return true;
+    const hitEdge = (cx, cy, dx, dy) => {
+      const den = (x1 - x0) * (dy - cy) - (y1 - y0) * (dx - cx);
+      if (den === 0) return false;
+      const t = ((cx - x0) * (dy - cy) - (cy - y0) * (dx - cx)) / den;
+      const u = ((cx - x0) * (y1 - y0) - (cy - y0) * (x1 - x0)) / den;
+      return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+    };
+    return hitEdge(left, top, right, top)
+      || hitEdge(right, top, right, bottom)
+      || hitEdge(right, bottom, left, bottom)
+      || hitEdge(left, top, left, bottom);
+  }
+
+  function beginBrushLetterSweep() {
+    sweepHit = new WeakSet();
+    document.querySelectorAll('.silh-title').forEach(ensureSilhSplit);
+    const snap = [];
+    const seen = new Set();
+    document.querySelectorAll('.silh-title > span').forEach((el) => {
+      if (!isBrushLetterSpan(el)) return;
+      if (el.__falling || el.__settled || el.__brushParked) return;
+      seen.add(el);
+      snap.push({ el, title: el.parentElement, r: el.getBoundingClientRect() });
+    });
+    const addBody = (b, live) => {
+      if (!b || !b.el || seen.has(b.el)) return;
+      seen.add(b.el);
+      snap.push({ el: b.el, title: null, r: rectFromBody(b), live });
+    };
+    parked.forEach((b) => addBody(b, false));
+    active.forEach((b) => addBody(b, true));
+    settled.forEach((b) => addBody(b, true));
+    sweepSnap = snap;
+  }
+
+  function sweepBrushLetters(seg) {
+    if (!seg) return 0;
+    if (!sweepSnap) beginBrushLetterSweep();
+    const pad = Number.isFinite(seg.pad) ? seg.pad : 1;
+    const hits = [];
+    for (const shot of sweepSnap) {
+      if (!shot || !shot.el || sweepHit.has(shot.el)) continue;
+      if (!segmentsHit(seg.x0, seg.y0, seg.x1, seg.y1, shot.r, pad)) continue;
+      hits.push(shot);
+    }
+    if (!hits.length) return 0;
+    const titles = new Set();
+    for (const shot of hits) {
+      if (shot.title && !shot.el.__falling && !shot.el.__settled && !shot.el.__brushParked) {
+        titles.add(shot.title);
+      }
+    }
+    titles.forEach((title) => {
+      const shots = [];
+      for (const s of sweepSnap) {
+        if (s.title === title) shots.push(s);
+      }
+      parkTitleLetters(title, shots);
+    });
+    const impulse = { vx: seg.vx, vy: seg.vy, av: seg.av };
+    for (const shot of hits) {
+      sweepHit.add(shot.el);
+      releaseBrushLetter(shot.el, impulse, shot.r);
+    }
+    return hits.length;
+  }
+
+  function endBrushLetterSweep() {
+    sweepSnap = null;
+    sweepHit = new WeakSet();
+  }
+
+  window.pretextBeginBrushLetterSweep = beginBrushLetterSweep;
+  window.pretextSweepBrushLetters = sweepBrushLetters;
+  window.pretextEndBrushLetterSweep = endBrushLetterSweep;
+
   function ensureSilhSplit(title) {
     if (!title || title.__silhSplitDone) return;
     if (typeof window.pretextSplitSilhTitleEl === 'function') {
@@ -5983,6 +6238,7 @@ scheduleSilhAxisFlipOnLoad();
 
   /** Drop silh-title letters currently in the viewport onto the floor. */
   function fallAllSilhLetters() {
+    for (const b of Array.from(parked)) startFall(b.el);
     document.querySelectorAll('.silh-title').forEach(ensureSilhSplit);
     const spans = [];
     document.querySelectorAll('.silh-title').forEach((title) => {
@@ -7030,10 +7286,18 @@ scheduleSilhAxisFlipOnLoad();
     }
   });
 
+  /** Soft-nav / remount: typewriter rewind + glyph scramble on current titles. */
+  window.__pretextReplaySilhIntro = function (totalMs) {
+    const ms = typeof totalMs === 'number' && totalMs > 0 ? totalMs : 1200;
+    document.querySelectorAll('.silh-title').forEach(ensureSplit);
+    typewriterReveal(ms);
+    scrambleReveal(ms);
+  };
+
   __pretextOnReady(() => {
     document.querySelectorAll('.silh-title').forEach(ensureSplit);
     typewriterReveal(2000);
-    // scrambleReveal(2000); — off for now
+    // scrambleReveal(2000); — off for first paint; soft-nav replays both
     maybeStampGiantLetterOnLoad();
   });
 })();

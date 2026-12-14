@@ -1026,7 +1026,7 @@ if (document.readyState === 'loading') {
     root.style.setProperty('--ui-card-text', theme.cardText);
     root.style.setProperty('--ui-bar-icon-filter', theme.iconFilter || 'none');
     root.setAttribute('data-ui-bar-theme', theme.id);
-    // ~10% grey-text load: keep card/activity ink on #ACACAC across theme cycles.
+    // ~5% grey-text load: keep card/activity ink on #ACACAC across theme cycles.
     if (root.classList.contains('pretext-font-acacac')) {
       root.style.setProperty('--ui-activity-text', '#acacac');
       root.style.setProperty('--ui-card-text', '#acacac');
@@ -3094,6 +3094,16 @@ scheduleSilhAxisFlipOnLoad();
     b.el.style.visibility = 'hidden';
   }
 
+  /** Drop Set entries whose DOM node is gone (soft-nav mast swap, etc.). */
+  function pruneDeadFallenBodies() {
+    for (const set of [active, settled, culled]) {
+      for (const b of [...set]) {
+        if (!b || !b.el || !b.el.isConnected) set.delete(b);
+      }
+    }
+  }
+  window.pretextPruneDeadFallenBodies = pruneDeadFallenBodies;
+
   /**
    * Same Extrude Lab impulse as `,` / `.` on 5 · V and R · V.
    * `impulse` is the base px/s (and rad/s) before the per-letter spin stagger.
@@ -3102,16 +3112,21 @@ scheduleSilhAxisFlipOnLoad();
   function knockFallenLetters(sign, impulse) {
     letterFloorOpen = false;
     const s = sign < 0 ? -1 : 1;
-    const bodies = letterBodies();
+    pruneDeadFallenBodies();
+    const bodies = letterBodies().filter((b) => b && b.el && b.el.isConnected);
     bodies.forEach((b, i) => {
-      wakeLetter(b);
-      const spinFactor = 1 + (Math.abs(i) % 3) * 0.2;
-      const plateBoost = b.isPlate ? 1.4 : 1;
-      const plateSpin = b.isPlate ? 0.55 : 1;
-      b.vx = s * impulse.vx * plateBoost + (Math.random() * 2 - 1) * (b.isPlate ? 40 : 12);
-      b.vy = impulse.vy * plateBoost + (Math.random() * 2 - 1) * (b.isPlate ? 28 : 8);
-      b.av = s * impulse.av * spinFactor * plateSpin;
-      b.cy -= b.isPlate ? 10 : 4;
+      try {
+        wakeLetter(b);
+        const spinFactor = 1 + (Math.abs(i) % 3) * 0.2;
+        const plateBoost = b.isPlate ? 1.4 : 1;
+        const plateSpin = b.isPlate ? 0.55 : 1;
+        b.vx = s * impulse.vx * plateBoost + (Math.random() * 2 - 1) * (b.isPlate ? 40 : 12);
+        b.vy = impulse.vy * plateBoost + (Math.random() * 2 - 1) * (b.isPlate ? 28 : 8);
+        b.av = s * impulse.av * spinFactor * plateSpin;
+        b.cy -= b.isPlate ? 10 : 4;
+      } catch (_) {
+        /* skip stale body — never abort the rest */
+      }
     });
     if (bodies.length) kick();
     return bodies.length;
