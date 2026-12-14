@@ -14,9 +14,51 @@
   const PROJECTS_URL = "/projects";
   const SILH_OUTRO_MS = 420;
   const SILH_INTRO_MS = 1100;
+  const PROJECTS_ENTRY_KEY = "isp:projects-entry";
+  const PROJECTS_REMOTE_RE = /isp-projects-runtime|home-silh-parity|home-nav-parity|portfolio-image-lazy/i;
+  function projectsGateBypassed() {
+    return /(?:^\?|&)projectsGate=0(?:&|$)/.test(location.search || "");
+  }
+  function projectsEntryAllowed() {
+    if (projectsGateBypassed())
+      return true;
+    try {
+      return sessionStorage.getItem(PROJECTS_ENTRY_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+  function allowProjectsEntry() {
+    try {
+      sessionStorage.setItem(PROJECTS_ENTRY_KEY, "1");
+    } catch {}
+  }
   function pathNorm(pathname) {
     const p = ((pathname ?? location.pathname) || "/").replace(/\/+$/, "") || "/";
     return p;
+  }
+  function locationWantsProjects() {
+    const p = pathNorm();
+    if (p === "/projects" || p.endsWith("/projects.html"))
+      return true;
+    const h = (location.hash || "").replace(/^#/, "") || "";
+    return h === "/projects" || h.startsWith("/projects/");
+  }
+  function redirectDeniedProjects() {
+    if (projectsEntryAllowed())
+      return false;
+    if (!locationWantsProjects())
+      return false;
+    const p = pathNorm();
+    const hardPath = p === "/projects" || p.endsWith("/projects.html");
+    if (hardPath || IS_WEBFLOW) {
+      location.replace(INDEX_URL);
+      return true;
+    }
+    const kind = pageKind();
+    const next = kind === "shell" ? "#/" : "/#/";
+    history.replaceState(null, "", next);
+    return false;
   }
   function pageKind() {
     if (/shell-nav-preview/i.test(location.pathname))
@@ -295,6 +337,56 @@
     });
     return out;
   }
+  function extractProjectsRemoteScripts(doc) {
+    const out = [];
+    const seen = new Set;
+    doc.querySelectorAll("script[src]").forEach((sc) => {
+      const raw = sc.getAttribute("src") || "";
+      if (!raw || /shell-nav/i.test(raw) || !PROJECTS_REMOTE_RE.test(raw))
+        return;
+      let abs = raw;
+      try {
+        abs = new URL(raw, location.href).href;
+      } catch {}
+      if (seen.has(abs))
+        return;
+      seen.add(abs);
+      out.push(abs);
+    });
+    return out;
+  }
+  function scriptAlreadyPresent(src) {
+    if (document.querySelector(`script[data-shell-src="${src}"]`))
+      return true;
+    const nodes = document.querySelectorAll("script[src]");
+    for (let i = 0;i < nodes.length; i++) {
+      const raw = nodes[i].getAttribute("src") || "";
+      if (!raw)
+        continue;
+      try {
+        if (new URL(raw, location.href).href === src)
+          return true;
+      } catch {
+        if (raw === src)
+          return true;
+      }
+    }
+    return false;
+  }
+  async function ensureProjectsRemoteScripts(urls) {
+    for (const src of urls) {
+      if (/isp-projects-runtime/i.test(src) && window.IspProjectsRuntime?.mount) {
+        continue;
+      }
+      if (scriptAlreadyPresent(src))
+        continue;
+      try {
+        await loadScript(src, false);
+      } catch (e) {
+        console.warn("[shell-nav] projects remote", src, e);
+      }
+    }
+  }
   async function loadRoute(route) {
     if (cache[route])
       return cache[route];
@@ -309,6 +401,7 @@
       html: route === "projects" ? extractProjectsContent(doc) : extractOriginContent(doc),
       styles: collectStyles(doc),
       scripts: extractEffectScripts(doc, route),
+      remoteScripts: route === "projects" ? extractProjectsRemoteScripts(doc) : [],
       mastHtml,
       doc
     };
@@ -725,6 +818,7 @@
     await applyMast("projects", { animate: opts?.mastAnimate !== false });
     setSandVisible(false);
     ensureUiBarTheme();
+    await ensureProjectsRemoteScripts(payload.remoteScripts || []);
     const api = window.IspProjectsRuntime;
     if (api && typeof api.mount === "function") {
       try {
@@ -732,6 +826,8 @@
       } catch (e) {
         console.warn("[shell-nav] IspProjectsRuntime.mount", e);
       }
+    } else if (IS_WEBFLOW) {
+      console.warn("[shell-nav] IspProjectsRuntime missing after remote load — e-scale footer scripts did not remount");
     }
     const clean = runCapturedScripts(payload.scripts);
     effectCleanup = clean;
@@ -753,6 +849,8 @@
     if (vp)
       vp.setAttribute("aria-busy", "true");
     try {
+      if (route === "projects")
+        allowProjectsEntry();
       if (opts?.replaceHash)
         setHash(route, true);
       else
@@ -965,15 +1063,27 @@
       return;
     booting = true;
     try {
+      if (redirectDeniedProjects())
+        return;
       ensureShellDom();
       if (!window.__shellNavListeners) {
         window.__shellNavListeners = 1;
         interceptClicks();
         window.addEventListener("hashchange", () => {
-          showRoute(routeFromHash(), { replaceHash: true });
+          const next = routeFromHash();
+          if (next === "projects" && !projectsEntryAllowed()) {
+            showRoute("origin", { replaceHash: true });
+            return;
+          }
+          showRoute(next, { replaceHash: true });
         });
         window.addEventListener("popstate", () => {
-          showRoute(routeFromHash(), { replaceHash: true });
+          const next = routeFromHash();
+          if (next === "projects" && !projectsEntryAllowed()) {
+            showRoute("origin", { replaceHash: true });
+            return;
+          }
+          showRoute(next, { replaceHash: true });
         });
       }
       const live = pageKind();
