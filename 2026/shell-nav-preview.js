@@ -8,10 +8,16 @@
   if (window.__shellNavPreview && shellReady())
     return;
   window.__shellNavPreview = 1;
-  const INDEX_URL = "/";
+  const host = (location.hostname || "").toLowerCase();
+  const IS_WEBFLOW = host.endsWith(".webflow.io") || host === "adamho.com" || host === "www.adamho.com";
+  const INDEX_URL = IS_WEBFLOW ? "/2026" : "/";
   const PROJECTS_URL = "/projects";
   const SILH_OUTRO_MS = 420;
   const SILH_INTRO_MS = 1100;
+  function pathNorm(pathname) {
+    const p = ((pathname ?? location.pathname) || "/").replace(/\/+$/, "") || "/";
+    return p;
+  }
   function pageKind() {
     if (/shell-nav-preview/i.test(location.pathname))
       return "shell";
@@ -19,7 +25,7 @@
       return "projects";
     if (document.querySelector(".peakers, .bottom-stack, .nav-header"))
       return "origin";
-    const p = (location.pathname || "/").replace(/\/+$/, "") || "/";
+    const p = pathNorm();
     if (p === "/projects" || p.endsWith("/projects.html"))
       return "projects";
     if (p === "/" || p.endsWith("/index.html") || p === "/2026")
@@ -143,20 +149,39 @@
     ensure("shell-mast", "div", { "aria-label": "Persistent mast" });
     ensure("shell-viewport", "main", { "data-route": "", "aria-live": "polite" });
   }
-  function routeFromHash() {
+  function routeFromLocation() {
+    const p = pathNorm();
+    if (p === "/projects" || p.endsWith("/projects.html"))
+      return "projects";
+    if (IS_WEBFLOW) {
+      if (p === "/2026" || p === "/")
+        return "origin";
+    }
     const h = (location.hash || "#/").replace(/^#/, "") || "/";
     if (h === "/projects" || h.startsWith("/projects/"))
       return "projects";
     return "origin";
   }
+  function routeFromHash() {
+    return routeFromLocation();
+  }
   function setHash(route, replace) {
     const kind = pageKind();
-    const next = kind === "shell" ? route === "projects" ? "#/projects" : "#/" : route === "projects" ? "/#/projects" : "/#/";
+    let next;
+    if (IS_WEBFLOW) {
+      next = route === "projects" ? PROJECTS_URL : INDEX_URL;
+    } else if (kind === "shell") {
+      next = route === "projects" ? "#/projects" : "#/";
+    } else {
+      next = route === "projects" ? "/#/projects" : "/#/";
+    }
     const cur = location.pathname + location.hash;
     if (replace)
       history.replaceState(null, "", next);
-    else if (cur !== next && location.hash !== (route === "projects" ? "#/projects" : "#/")) {
-      history.pushState(null, "", next);
+    else if (cur !== next) {
+      const hashOnly = !IS_WEBFLOW && location.hash === (route === "projects" ? "#/projects" : "#/");
+      if (!hashOnly)
+        history.pushState(null, "", next);
     }
   }
   function loadScript(src, module = false) {
@@ -313,24 +338,26 @@
       row.classList.remove("nav-row-in");
       window.setTimeout(() => row.classList.add("nav-row-in"), 40 + i * 90);
     });
-    const boot2 = window.__pretextBootHomeNavParity;
-    if (typeof boot2 === "function") {
+    const boot = window.__pretextBootHomeNavParity;
+    if (typeof boot === "function") {
       try {
-        boot2();
+        boot();
       } catch {}
     }
   }
   function rewriteNavLinks(root) {
+    const projectsHref = IS_WEBFLOW ? PROJECTS_URL : "#/projects";
+    const originHref = IS_WEBFLOW ? INDEX_URL : "#/";
     root.querySelectorAll("a[href]").forEach((a) => {
       const href = a.getAttribute("href") || "";
       const text = (a.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-      if (/01_identities/i.test(text) || /^brand identities$/i.test(text) || isIdentitiesHref(href) || isProjectsHref(href) || href === "#/projects") {
-        a.setAttribute("href", "#/projects");
+      if (/01_identities/i.test(text) || /^brand identities$/i.test(text) || isIdentitiesHref(href) || isProjectsHref(href) || href === "#/projects" || href.endsWith("#/projects")) {
+        a.setAttribute("href", projectsHref);
         a.setAttribute("data-shell-route", "projects");
       }
       if (text === "origin" || href === "/" || href === "/2026" || href === "index.html" || href.endsWith("/index.html") || href === "/2026/" || href === "#") {
         if (text === "origin" || href === "/" || href === "/2026" || href.includes("index.html")) {
-          a.setAttribute("href", "#/");
+          a.setAttribute("href", originHref);
           a.setAttribute("data-shell-route", "origin");
         }
       }
@@ -919,6 +946,8 @@
     });
   }
   function loadParityScripts() {
+    if (IS_WEBFLOW)
+      return;
     PARITY_SCRIPTS.forEach((src) => {
       if (document.querySelector(`script[src*="${src.replace(/^\//, "")}"]`))
         return;
@@ -951,23 +980,27 @@
       if (live === "origin" || live === "projects") {
         adoptLivePage(live);
         await bootChrome();
-        const wanted = routeFromHash();
-        const pathProjects = (location.pathname.replace(/\/+$/, "") || "/") === "/projects" || location.pathname.endsWith("/projects.html");
-        const initial2 = location.hash === "#/projects" || location.hash.startsWith("#/projects/") ? "projects" : location.hash === "#/" || location.hash === "#/origin" ? "origin" : pathProjects ? "projects" : wanted;
-        setHash(initial2, true);
-        if (initial2 !== current) {
+        const wanted = routeFromLocation();
+        const path = pathNorm();
+        const pathProjects = path === "/projects" || path.endsWith("/projects.html");
+        const pathOrigin = path === "/2026" || path === "/" || path.endsWith("/index.html");
+        const initial = IS_WEBFLOW ? pathProjects ? "projects" : pathOrigin ? "origin" : wanted : location.hash === "#/projects" || location.hash.startsWith("#/projects/") ? "projects" : location.hash === "#/" || location.hash === "#/origin" ? "origin" : pathProjects ? "projects" : wanted;
+        setHash(initial, true);
+        if (initial !== current) {
           current = null;
-          await showRoute(initial2, { replaceHash: true });
+          await showRoute(initial, { replaceHash: true });
         } else {
-          markCurrentNav(initial2);
+          markCurrentNav(initial);
         }
         return;
       }
       await bootChrome();
       loadParityScripts();
       await bootWebflow();
-      const initial = routeFromHash();
-      if (!location.hash || location.hash === "#")
+      const initial = routeFromLocation();
+      if (!IS_WEBFLOW && (!location.hash || location.hash === "#"))
+        setHash(initial, true);
+      else if (IS_WEBFLOW)
         setHash(initial, true);
       current = null;
       await showRoute(initial, { replaceHash: true });
