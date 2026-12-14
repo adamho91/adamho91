@@ -5964,6 +5964,16 @@ scheduleSilhAxisFlipOnLoad();
     b.el.style.visibility = 'hidden';
   }
 
+  /** Drop Set entries whose DOM node is gone (soft-nav mast swap, etc.). */
+  function pruneDeadFallenBodies() {
+    for (const set of [active, settled, culled]) {
+      for (const b of [...set]) {
+        if (!b || !b.el || !b.el.isConnected) set.delete(b);
+      }
+    }
+  }
+  window.pretextPruneDeadFallenBodies = pruneDeadFallenBodies;
+
   /**
    * Same Extrude Lab impulse as `,` / `.` on 5 · V and R · V.
    * `impulse` is the base px/s (and rad/s) before the per-letter spin stagger.
@@ -5971,18 +5981,26 @@ scheduleSilhAxisFlipOnLoad();
   function knockFallenLetters(sign, impulse) {
     letterFloorOpen = false;
     const s = sign < 0 ? -1 : 1;
-    const bodies = letterBodies();
+    pruneDeadFallenBodies();
+    const bodies = letterBodies().filter((b) => b && b.el && b.el.isConnected);
     bodies.forEach((b, i) => {
-      wakeLetter(b);
-      const spinFactor = 1 + (Math.abs(i) % 3) * 0.2;
-      b.vx = s * impulse.vx;
-      b.vy = impulse.vy;
-      b.av = s * impulse.av * spinFactor;
-      b.cy -= 4;
+      try {
+        wakeLetter(b);
+        const spinFactor = 1 + (Math.abs(i) % 3) * 0.2;
+        b.vx = s * impulse.vx;
+        b.vy = impulse.vy;
+        b.av = s * impulse.av * spinFactor;
+        b.cy -= 4;
+      } catch (_) {
+        /* skip stale body — never abort the rest */
+      }
     });
     if (bodies.length) kick();
     return bodies.length;
   }
+
+  /** Standalone `,` / `.` flick when sand paint isn't mounted (e-scale soft-nav). */
+  const KEY_FLICK_IMPULSE = { vx: 560, vy: -220, av: 2.8 };
 
   /** `/` on — same viewport hole as extruded 5 / R shapes. */
   function dropFallenLettersThroughFloor() {
@@ -6466,6 +6484,17 @@ scheduleSilhAxisFlipOnLoad();
         return;
       }
       fallAllSilhLetters();
+      return;
+    }
+    // `,` / `.` (and Shift `<>`) — flick fallen letters sideways.
+    // Sand paint owns these while active; otherwise knock whatever is on the floor.
+    if (k === ',' || k === '<' || k === '.' || k === '>') {
+      if (paintOn) return;
+      if (e.repeat) return;
+      if (!letterBodies().length) return;
+      e.preventDefault();
+      const sign = k === ',' || k === '<' ? -1 : 1;
+      knockFallenLetters(sign, KEY_FLICK_IMPULSE);
       return;
     }
     if (k === 'x') {
