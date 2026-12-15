@@ -212,20 +212,16 @@
   function setHash(route, replace) {
     const kind = pageKind();
     let next;
-    if (IS_WEBFLOW) {
-      next = route === "projects" ? PROJECTS_URL : INDEX_URL;
-    } else if (kind === "shell") {
+    if (kind === "shell" && !IS_WEBFLOW) {
       next = route === "projects" ? "#/projects" : "#/";
     } else {
-      next = route === "projects" ? "/#/projects" : "/#/";
+      next = route === "projects" ? PROJECTS_URL : INDEX_URL;
     }
-    const cur = location.pathname + location.hash;
+    const cur = location.pathname + location.search + location.hash;
     if (replace)
       history.replaceState(null, "", next);
-    else if (cur !== next) {
-      const hashOnly = !IS_WEBFLOW && location.hash === (route === "projects" ? "#/projects" : "#/");
-      if (!hashOnly)
-        history.pushState(null, "", next);
+    else if (cur !== next && location.pathname + location.hash !== next) {
+      history.pushState(null, "", next);
     }
   }
   function loadScript(src, module = false) {
@@ -506,8 +502,9 @@
       a.classList.remove("w-inline-block");
       a.style.display = "block";
     });
-    const projectsHref = IS_WEBFLOW ? PROJECTS_URL : "#/projects";
-    const originHref = IS_WEBFLOW ? INDEX_URL : "#/";
+    const shellOnly = pageKind() === "shell" && !IS_WEBFLOW;
+    const projectsHref = shellOnly ? "#/projects" : PROJECTS_URL;
+    const originHref = shellOnly ? "#/" : INDEX_URL;
     root.querySelectorAll("a[href]").forEach((a) => {
       const href = a.getAttribute("href") || "";
       const text = navRowLabel(a);
@@ -792,6 +789,25 @@
         window.clearTimeout(id);
     }
   }
+  let silhIntroQuietAfter = 0;
+  function markSilhIntroWindow(totalMs) {
+    const until = performance.now() + Math.max(0, totalMs) + 600;
+    if (until > silhIntroQuietAfter)
+      silhIntroQuietAfter = until;
+  }
+  function silhIntroInFlight() {
+    return performance.now() < silhIntroQuietAfter;
+  }
+  function unstickHiddenSilhLetters(host = document) {
+    host.querySelectorAll(".silh-title > span, .spawned-letter").forEach((node) => {
+      const s = node;
+      if (s.style.display !== "none")
+        return;
+      s.style.display = s.dataset.shellRevealDisplay || s.dataset.revealDisplay || "inline-block";
+      delete s.dataset.shellRevealDisplay;
+      delete s.dataset.revealDisplay;
+    });
+  }
   function restoreShellSilhLetters(host = document) {
     const w = window;
     if (typeof w.__pretextRestoreSilhLetters === "function") {
@@ -815,6 +831,7 @@
   function cancelShellSilhIntro(host) {
     shellSilhIntroGen += 1;
     clearShellSilhIntroTimers();
+    silhIntroQuietAfter = 0;
     const w = window;
     if (typeof w.__pretextCancelSilhIntro === "function") {
       try {
@@ -828,6 +845,7 @@
     const w = window;
     const gen = ++shellSilhIntroGen;
     clearShellSilhIntroTimers();
+    markSilhIntroWindow(totalMs);
     restoreShellSilhLetters(host);
     const titles = Array.from(host.querySelectorAll(".silh-title"));
     titles.forEach((el) => {
@@ -874,14 +892,7 @@
     }, Math.round(totalMs + 400));
     shellSilhIntroTimers.push(safety);
   }
-  function settleOriginChrome() {
-    const mastHost = shellMast() || document;
-    cancelShellSilhIntro(mastHost);
-    restoreShellSilhLetters(mastHost);
-    if (silhLetterSpans(mastHost).length < 20 && mastHost.querySelector(".silh-title")) {
-      shellBindSilhTitles(mastHost);
-      restoreShellSilhLetters(mastHost);
-    }
+  function settleNavChrome() {
     const navHost = shellNav() || document;
     const rows = navHost.querySelectorAll(".gui-nav-container .nav-ia-container > .nav-input-container.top-banner, " + ".gui-nav-container .nav-ia-container > .nav-input-link, " + ".gui-nav-container .nav-ia-container > .w-dropdown, " + ".gui-nav-container .div-block-254");
     let missing = 0;
@@ -901,9 +912,24 @@
     ensureNavBulletColumnStyle();
     markCurrentNav(current || routeFromHash());
   }
+  function settleOriginChrome() {
+    settleNavChrome();
+    const mastHost = shellMast() || document;
+    if (silhLetterSpans(mastHost).length < 20 && mastHost.querySelector(".silh-title")) {
+      shellBindSilhTitles(mastHost);
+    }
+    if (silhIntroInFlight()) {
+      return;
+    }
+    unstickHiddenSilhLetters(mastHost);
+    const stillHidden = Array.from(mastHost.querySelectorAll(".silh-title > span, .spawned-letter")).some((n) => n.style.display === "none");
+    if (stillHidden)
+      restoreShellSilhLetters(mastHost);
+  }
   function refreshSilhOnMast(host) {
     const w = window;
     cancelShellSilhIntro(host);
+    markSilhIntroWindow(SILH_INTRO_MS);
     if (typeof w.__pretextRefreshSilhTitles === "function") {
       try {
         w.__pretextRefreshSilhTitles(host);
@@ -922,7 +948,7 @@
     } else {
       shellSilhIntro(host, SILH_INTRO_MS);
     }
-    window.setTimeout(() => settleOriginChrome(), SILH_INTRO_MS + 500);
+    window.setTimeout(() => settleOriginChrome(), SILH_INTRO_MS + 700);
   }
   function pruneDuplicateChrome() {
     const api = window.IspProjectsRuntime;
@@ -1424,15 +1450,13 @@
         el.classList.add("shell-mast-live");
       });
       window.setTimeout(() => shellBindSilhTitles(mastHost), 0);
-      window.setTimeout(() => {
-        shellBindSilhTitles(mastHost);
-        settleOriginChrome();
-      }, 400);
-    } else {
-      window.setTimeout(() => settleOriginChrome(), 400);
+      window.setTimeout(() => shellBindSilhTitles(mastHost), 400);
     }
-    window.setTimeout(() => settleOriginChrome(), 900);
-    window.setTimeout(() => settleOriginChrome(), 1800);
+    if (kind === "origin")
+      markSilhIntroWindow(2000);
+    window.setTimeout(() => settleNavChrome(), 400);
+    window.setTimeout(() => settleNavChrome(), 900);
+    window.setTimeout(() => settleOriginChrome(), 2700);
     return kind;
   }
   async function bootChrome() {
@@ -1540,7 +1564,7 @@
         const path = pathNorm();
         const pathProjects = path === "/projects" || path.endsWith("/projects.html");
         const pathOrigin = path === "/2026" || path === "/" || path.endsWith("/index.html");
-        const initial = IS_WEBFLOW ? pathProjects ? "projects" : pathOrigin ? "origin" : wanted : location.hash === "#/projects" || location.hash.startsWith("#/projects/") ? "projects" : location.hash === "#/" || location.hash === "#/origin" ? "origin" : pathProjects ? "projects" : wanted;
+        const initial = pathProjects ? "projects" : pathOrigin ? "origin" : location.hash === "#/projects" || location.hash.startsWith("#/projects/") ? "projects" : wanted;
         setHash(initial, true);
         if (initial !== current) {
           current = null;
@@ -1572,22 +1596,27 @@
     ensureNavBulletColumnStyle();
     if (document.querySelector(".gui-nav-container") || shellMast()?.querySelector(".silh-title")) {
       chromeNavReady = !!document.querySelector(".gui-nav-container");
-      settleOriginChrome();
+      settleNavChrome();
+      if (!silhIntroInFlight())
+        settleOriginChrome();
       if (shellReady() && chromeNavReady)
         return;
     }
     if (shellReady() && chromeNavReady) {
-      settleOriginChrome();
+      settleNavChrome();
+      if (!silhIntroInFlight())
+        settleOriginChrome();
       return;
     }
     window.__shellNavPreview = 1;
     start();
   }
   ensureNavBulletColumnStyle();
+  markSilhIntroWindow(2000);
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
   } else {
     start();
   }
-  [50, 200, 600, 1200, 2400].forEach((ms) => window.setTimeout(recoverIfWiped, ms));
+  [50, 200, 600, 1200, 2800].forEach((ms) => window.setTimeout(recoverIfWiped, ms));
 })();
