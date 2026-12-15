@@ -711,8 +711,12 @@
     const spans = silhLetterSpans(host);
     if (!spans.length)
       return Promise.resolve();
+    cancelShellSilhIntro(host);
+    const live = silhLetterSpans(host);
+    if (!live.length)
+      return Promise.resolve();
     const glyphs = "AHISP*.#^!StudioPractice";
-    const order = spans.slice();
+    const order = live.slice();
     for (let i = order.length - 1;i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = order[i];
@@ -727,19 +731,29 @@
         } catch {}
       }
     });
+    const gen = shellSilhIntroGen;
     const step = totalMs / Math.max(1, order.length);
     return new Promise((resolve) => {
       order.forEach((span, i) => {
         const original = span.textContent || "";
-        window.setTimeout(() => {
+        const t1 = window.setTimeout(() => {
+          if (gen !== shellSilhIntroGen)
+            return;
           span.textContent = glyphs[Math.floor(Math.random() * glyphs.length)] || original;
         }, Math.round(step * i * 0.55));
-        window.setTimeout(() => {
+        shellSilhIntroTimers.push(t1);
+        const t2 = window.setTimeout(() => {
+          if (gen !== shellSilhIntroGen) {
+            if (i === order.length - 1)
+              resolve();
+            return;
+          }
           span.dataset.shellRevealDisplay = span.style.display || "inline-block";
           span.style.display = "none";
           if (i === order.length - 1)
             resolve();
         }, Math.round(step * (i + 1)));
+        shellSilhIntroTimers.push(t2);
       });
     });
   }
@@ -769,8 +783,52 @@
       w.pretextWireSilhLetterTabFocus?.(host === document ? undefined : host);
     } catch {}
   }
+  let shellSilhIntroGen = 0;
+  const shellSilhIntroTimers = [];
+  function clearShellSilhIntroTimers() {
+    while (shellSilhIntroTimers.length) {
+      const id = shellSilhIntroTimers.pop();
+      if (id != null)
+        window.clearTimeout(id);
+    }
+  }
+  function restoreShellSilhLetters(host = document) {
+    const w = window;
+    if (typeof w.__pretextRestoreSilhLetters === "function") {
+      try {
+        w.__pretextRestoreSilhLetters(host);
+      } catch {}
+    }
+    host.querySelectorAll(".silh-title > span, .spawned-letter").forEach((node) => {
+      const s = node;
+      if (s.dataset.scrambleOrig) {
+        s.textContent = s.dataset.scrambleOrig;
+        delete s.dataset.scrambleOrig;
+      }
+      if (s.style.display === "none") {
+        s.style.display = s.dataset.shellRevealDisplay || s.dataset.revealDisplay || "inline-block";
+      }
+      delete s.dataset.shellRevealDisplay;
+      delete s.dataset.revealDisplay;
+    });
+  }
+  function cancelShellSilhIntro(host) {
+    shellSilhIntroGen += 1;
+    clearShellSilhIntroTimers();
+    const w = window;
+    if (typeof w.__pretextCancelSilhIntro === "function") {
+      try {
+        w.__pretextCancelSilhIntro(host || document);
+      } catch {}
+    } else {
+      restoreShellSilhLetters(host || document);
+    }
+  }
   function shellSilhIntro(host, totalMs) {
     const w = window;
+    const gen = ++shellSilhIntroGen;
+    clearShellSilhIntroTimers();
+    restoreShellSilhLetters(host);
     const titles = Array.from(host.querySelectorAll(".silh-title"));
     titles.forEach((el) => {
       try {
@@ -788,11 +846,16 @@
     const glyphs = "AHISP*.#^!StudioPractice";
     const step = totalMs / Math.max(1, spans.length);
     spans.forEach((span, i) => {
-      window.setTimeout(() => {
+      const t1 = window.setTimeout(() => {
+        if (gen !== shellSilhIntroGen)
+          return;
         span.style.display = span.dataset.shellRevealDisplay || "inline-block";
         span.textContent = glyphs[Math.floor(Math.random() * glyphs.length)] || originals[i];
-        window.setTimeout(() => {
+        const t2 = window.setTimeout(() => {
+          if (gen !== shellSilhIntroGen)
+            return;
           span.textContent = originals[i];
+          delete span.dataset.shellRevealDisplay;
           const title = span.closest(".silh-title");
           if (title && i % 3 === 0) {
             try {
@@ -800,11 +863,41 @@
             } catch {}
           }
         }, Math.min(120, Math.round(step * 0.55)));
+        shellSilhIntroTimers.push(t2);
       }, Math.round(step * i));
+      shellSilhIntroTimers.push(t1);
     });
+    const safety = window.setTimeout(() => {
+      if (gen !== shellSilhIntroGen)
+        return;
+      restoreShellSilhLetters(host);
+    }, Math.round(totalMs + 400));
+    shellSilhIntroTimers.push(safety);
+  }
+  function settleOriginChrome() {
+    restoreShellSilhLetters(shellMast() || document);
+    const navHost = shellNav() || document;
+    const rows = navHost.querySelectorAll(".gui-nav-container .nav-ia-container > .nav-input-container.top-banner, " + ".gui-nav-container .nav-ia-container > .nav-input-link, " + ".gui-nav-container .nav-ia-container > .w-dropdown, " + ".gui-nav-container .div-block-254");
+    let missing = 0;
+    rows.forEach((row) => {
+      if (!row.classList.contains("nav-row-in"))
+        missing += 1;
+    });
+    if (missing > 0)
+      revealNavRows(navHost);
+    else {
+      rows.forEach((row) => {
+        const el = row;
+        if (getComputedStyle(el).opacity === "0")
+          el.classList.add("nav-row-in");
+      });
+    }
+    ensureNavBulletColumnStyle();
+    markCurrentNav(current || routeFromHash());
   }
   function refreshSilhOnMast(host) {
     const w = window;
+    cancelShellSilhIntro(host);
     if (typeof w.__pretextRefreshSilhTitles === "function") {
       try {
         w.__pretextRefreshSilhTitles(host);
@@ -823,6 +916,7 @@
     } else {
       shellSilhIntro(host, SILH_INTRO_MS);
     }
+    window.setTimeout(() => settleOriginChrome(), SILH_INTRO_MS + 500);
   }
   function pruneDuplicateChrome() {
     const api = window.IspProjectsRuntime;
@@ -1324,8 +1418,15 @@
         el.classList.add("shell-mast-live");
       });
       window.setTimeout(() => shellBindSilhTitles(mastHost), 0);
-      window.setTimeout(() => shellBindSilhTitles(mastHost), 400);
+      window.setTimeout(() => {
+        shellBindSilhTitles(mastHost);
+        settleOriginChrome();
+      }, 400);
+    } else {
+      window.setTimeout(() => settleOriginChrome(), 400);
     }
+    window.setTimeout(() => settleOriginChrome(), 900);
+    window.setTimeout(() => settleOriginChrome(), 1800);
     return kind;
   }
   async function bootChrome() {
@@ -1463,8 +1564,16 @@
   }
   function recoverIfWiped() {
     ensureNavBulletColumnStyle();
-    if (shellReady() && chromeNavReady)
+    if (document.querySelector(".gui-nav-container") || shellMast()?.querySelector(".silh-title")) {
+      chromeNavReady = !!document.querySelector(".gui-nav-container");
+      settleOriginChrome();
+      if (shellReady() && chromeNavReady)
+        return;
+    }
+    if (shellReady() && chromeNavReady) {
+      settleOriginChrome();
       return;
+    }
     window.__shellNavPreview = 1;
     start();
   }
@@ -1474,5 +1583,5 @@
   } else {
     start();
   }
-  [50, 200, 600].forEach((ms) => window.setTimeout(recoverIfWiped, ms));
+  [50, 200, 600, 1200, 2400].forEach((ms) => window.setTimeout(recoverIfWiped, ms));
 })();

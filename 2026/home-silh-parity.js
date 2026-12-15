@@ -3887,8 +3887,46 @@ if (document.readyState === 'loading') {
     });
   }
 
+  /** Cancel in-flight typewriter/scramble timers; restore any display:none letters. */
+  let __silhIntroGen = 0;
+  const __silhIntroTimers = [];
+  function clearSilhIntroTimers() {
+    while (__silhIntroTimers.length) {
+      const id = __silhIntroTimers.pop();
+      try {
+        clearTimeout(id);
+      } catch (_) {}
+    }
+  }
+  function restoreSilhLetterVisibility(root) {
+    const scope =
+      root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('.silh-title > span, .spawned-letter').forEach((s) => {
+      if (s.dataset.scrambleOrig) {
+        s.textContent = s.dataset.scrambleOrig;
+        delete s.dataset.scrambleOrig;
+      }
+      const show = s.dataset.revealDisplay || s.dataset.shellRevealDisplay || '';
+      if (s.style.display === 'none') {
+        s.style.display = show || 'inline-block';
+      }
+      delete s.dataset.revealDisplay;
+      delete s.dataset.shellRevealDisplay;
+    });
+  }
+  window.__pretextRestoreSilhLetters = restoreSilhLetterVisibility;
+  window.__pretextCancelSilhIntro = function (root) {
+    __silhIntroGen += 1;
+    clearSilhIntroTimers();
+    restoreSilhLetterVisibility(root);
+  };
+
   function typewriterReveal(totalMs) {
     const markReady = () => window.__pretextMarkSilhTitlesReady?.();
+    const gen = ++__silhIntroGen;
+    clearSilhIntroTimers();
+    // Restore any prior hide before starting a new pass (remount / soft-nav race).
+    restoreSilhLetterVisibility(window.__pretextSilhRevealRoot || document);
     const spans = pickAllSpans();
     const hideCount = Math.round(spans.length * 0.35);
     if (hideCount <= 0) {
@@ -3909,11 +3947,21 @@ if (document.readyState === 'loading') {
     });
     const step = totalMs / hidden.length;
     hidden.forEach((s, i) => {
-      setTimeout(() => {
+      const tid = setTimeout(() => {
+        if (gen !== __silhIntroGen) return;
         s.style.display = s.dataset.revealDisplay || 'inline';
+        delete s.dataset.revealDisplay;
         if (i === hidden.length - 1) markReady();
       }, Math.round(step * (i + 1)));
+      __silhIntroTimers.push(tid);
     });
+    // Safety: never leave letters hidden if timers were orphaned mid-route.
+    const safety = setTimeout(() => {
+      if (gen !== __silhIntroGen) return;
+      restoreSilhLetterVisibility(window.__pretextSilhRevealRoot || document);
+      markReady();
+    }, Math.round(totalMs + 400));
+    __silhIntroTimers.push(safety);
   }
 
   const SCRAMBLE_FRACTION = 0.25;
@@ -4033,6 +4081,8 @@ if (document.readyState === 'loading') {
     window.__pretextSilhRevealRoot =
       root && root.querySelectorAll ? root : document;
     try {
+      // Cancel any in-flight hide/reveal from a prior remount before starting.
+      window.__pretextCancelSilhIntro?.(window.__pretextSilhRevealRoot);
       pickAllSpans(); // ensureSplit in scope
       typewriterReveal(ms);
       scrambleReveal(ms);
