@@ -538,13 +538,21 @@ __pretextOnReady(() => {
   const TRACK_TICKER_DURATION_SEC = 14;
 
   function ensureTrackTickerStyles() {
-    if (document.getElementById('pretext-track-ticker-style')) return;
-    const st = document.createElement('style');
-    st.id = 'pretext-track-ticker-style';
+    // Upsert: earlier embeds can land first; always refresh clip rules.
+    let st = document.getElementById('pretext-track-ticker-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'pretext-track-ticker-style';
+      (document.head || document.documentElement).appendChild(st);
+    }
     st.textContent =
       /* Keep play/pause content-sized (nav cube rows are width:100% for labels). */
+      '.gui-nav-container .nav-menu,' +
+      '.gui-nav-container .w-nav-menu{' +
+      'overflow-x:hidden;' +
+      '}' +
       '.gui-nav-container .div-block-254{' +
-      'display:flex;align-items:center;width:100%;' +
+      'display:flex;align-items:center;width:100%;min-width:0;max-width:100%;overflow:hidden;' +
       '}' +
       '.gui-nav-container .div-block-254 > .nav-ia-container{' +
       'flex:0 0 auto;width:auto;' +
@@ -563,19 +571,19 @@ __pretextOnReady(() => {
       '}' +
       '.gui-nav-container .pretext-track-ticker{' +
       'display:flex;align-items:center;align-self:stretch;margin-left:8px;' +
-      'flex:1 1 auto;min-width:0;max-width:none;overflow:hidden;white-space:nowrap;color:#212122;' +
-      'pointer-events:none;user-select:none;line-height:1;min-height:100%;' +
+      'flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;color:#212122;' +
+      'background:transparent;pointer-events:none;user-select:none;line-height:1;min-height:100%;' +
       // Soft clip: ~7px fade to transparent on both edges (fills to panel right).
       '-webkit-mask-image:linear-gradient(to right,transparent 0,black 7px,black calc(100% - 7px),transparent 100%);' +
       'mask-image:linear-gradient(to right,transparent 0,black 7px,black calc(100% - 7px),transparent 100%);' +
       '}' +
       '.gui-nav-container .pretext-track-ticker-track{' +
-      'display:inline-flex;align-items:center;width:max-content;will-change:transform;' +
+      'display:inline-flex;align-items:center;width:max-content;max-width:none;will-change:transform;' +
       'animation:pretext-track-ticker-marquee var(--pretext-track-ticker-duration,14s) linear infinite;' +
       'animation-play-state:paused;' +
       '}' +
       '.gui-nav-container .pretext-track-ticker-item{' +
-      'flex:0 0 auto;padding-right:var(--pretext-track-ticker-gap,28px);' +
+      'flex:0 0 auto;padding-right:var(--pretext-track-ticker-gap,28px);background:transparent;' +
       '}' +
       '.gui-nav-container .pretext-track-ticker.is-playing .pretext-track-ticker-track{' +
       'animation-play-state:running;' +
@@ -584,7 +592,6 @@ __pretextOnReady(() => {
       '@keyframes pretext-track-ticker-marquee{' +
       '0%{transform:translateX(-50%);}100%{transform:translateX(0);}' +
       '}';
-    (document.head || document.documentElement).appendChild(st);
   }
 
   function isMainTrackAudiblyPlaying() {
@@ -3164,6 +3171,17 @@ style.textContent = `
     display: flex;
     flex-direction: column;
     position: static;
+  }
+
+  /* Flush stack before JS: kill w-inline-block baseline seam (Origin → projects). */
+  .gui-nav-container .nav-ia-container > .nav-input-link,
+  .gui-nav-container .nav-ia-container > .nav-input-link.w-inline-block,
+  .gui-nav-container .nav-ia-container > .w-dropdown,
+  .gui-nav-container .nav-ia-container > .dropdown {
+    display: block !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    vertical-align: top !important;
   }
 
   /* Side panel rows: 4-face prism; each hover advances one face. */

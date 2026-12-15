@@ -461,13 +461,21 @@ function __pretextReadyBoot_0() {
   const TRACK_TICKER_DURATION_SEC = 14;
 
   function ensureTrackTickerStyles() {
-    if (document.getElementById('pretext-track-ticker-style')) return;
-    const st = document.createElement('style');
-    st.id = 'pretext-track-ticker-style';
+    // Upsert so a later pass can refresh clip rules after an earlier embed.
+    let st = document.getElementById('pretext-track-ticker-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'pretext-track-ticker-style';
+      (document.head || document.documentElement).appendChild(st);
+    }
     st.textContent =
       /* Keep play/pause content-sized (nav cube rows are width:100% for labels). */
+      '.gui-nav-container .nav-menu,' +
+      '.gui-nav-container .w-nav-menu{' +
+      'overflow-x:hidden;' +
+      '}' +
       '.gui-nav-container .div-block-254{' +
-      'display:flex;align-items:center;width:100%;' +
+      'display:flex;align-items:center;width:100%;min-width:0;max-width:100%;overflow:hidden;' +
       '}' +
       '.gui-nav-container .div-block-254 > .nav-ia-container{' +
       'flex:0 0 auto;width:auto;' +
@@ -486,8 +494,8 @@ function __pretextReadyBoot_0() {
       '}' +
       '.gui-nav-container .pretext-track-ticker{' +
       'display:flex;align-items:center;align-self:stretch;margin-left:8px;' +
-      'flex:1 1 auto;min-width:0;max-width:none;overflow:hidden;white-space:nowrap;color:#212122;' +
-      'pointer-events:none;user-select:none;line-height:1;min-height:100%;' +
+      'flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;color:#212122;' +
+      'background:transparent;pointer-events:none;user-select:none;line-height:1;min-height:100%;' +
       // Soft clip: ~7px fade to transparent on both edges (fills to panel right).
       '-webkit-mask-image:linear-gradient(to right,transparent 0,black 7px,black calc(100% - 7px),transparent 100%);' +
       'mask-image:linear-gradient(to right,transparent 0,black 7px,black calc(100% - 7px),transparent 100%);' +
@@ -507,7 +515,6 @@ function __pretextReadyBoot_0() {
       '@keyframes pretext-track-ticker-marquee{' +
       '0%{transform:translateX(-50%);}100%{transform:translateX(0);}' +
       '}';
-    (document.head || document.documentElement).appendChild(st);
   }
 
   function isMainTrackAudiblyPlaying() {
@@ -3790,7 +3797,13 @@ if (document.readyState === 'loading') {
   }
 
   function pickAllSpans() {
-    const titles = Array.from(document.querySelectorAll('.silh-title'));
+    const root =
+      (typeof window.__pretextSilhRevealRoot !== 'undefined' &&
+        window.__pretextSilhRevealRoot &&
+        window.__pretextSilhRevealRoot.querySelectorAll)
+        ? window.__pretextSilhRevealRoot
+        : document;
+    const titles = Array.from(root.querySelectorAll('.silh-title'));
     titles.forEach(ensureSplit);
     const spans = [];
     titles.forEach(t =>
@@ -4012,12 +4025,20 @@ if (document.readyState === 'loading') {
     }
   });
 
-  /** Soft-nav / remount: typewriter rewind + glyph scramble on current titles. */
-  window.__pretextReplaySilhIntro = function (totalMs) {
+  /** Soft-nav / remount: typewriter rewind + glyph scramble on current titles.
+   * Optional root scopes to mast host so FPL / orphan body titles are not doubled. */
+  window.__pretextReplaySilhIntro = function (totalMs, root) {
     const ms = typeof totalMs === 'number' && totalMs > 0 ? totalMs : 1200;
-    document.querySelectorAll('.silh-title').forEach(ensureSplit);
-    typewriterReveal(ms);
-    scrambleReveal(ms);
+    const prev = window.__pretextSilhRevealRoot;
+    window.__pretextSilhRevealRoot =
+      root && root.querySelectorAll ? root : document;
+    try {
+      pickAllSpans(); // ensureSplit in scope
+      typewriterReveal(ms);
+      scrambleReveal(ms);
+    } finally {
+      window.__pretextSilhRevealRoot = prev;
+    }
   };
 
   function __pretextReadyBoot_4() {
