@@ -875,7 +875,13 @@
     shellSilhIntroTimers.push(safety);
   }
   function settleOriginChrome() {
-    restoreShellSilhLetters(shellMast() || document);
+    const mastHost = shellMast() || document;
+    cancelShellSilhIntro(mastHost);
+    restoreShellSilhLetters(mastHost);
+    if (silhLetterSpans(mastHost).length < 20 && mastHost.querySelector(".silh-title")) {
+      shellBindSilhTitles(mastHost);
+      restoreShellSilhLetters(mastHost);
+    }
     const navHost = shellNav() || document;
     const rows = navHost.querySelectorAll(".gui-nav-container .nav-ia-container > .nav-input-container.top-banner, " + ".gui-nav-container .nav-ia-container > .nav-input-link, " + ".gui-nav-container .nav-ia-container > .w-dropdown, " + ".gui-nav-container .div-block-254");
     let missing = 0;
